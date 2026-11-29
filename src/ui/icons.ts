@@ -1,4 +1,7 @@
 // 面板内联 SVG 图标。保持单色、跟随 currentColor，不引入图标库或 CDN。
+// 品牌标记例外：内嵌 B 站官方 favicon（PNG data URI）作为单色遮罩，保持产物单文件、启动时不发外部请求。
+export const BRAND_ICON =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAGmSURBVFhHxZcxTsNAEEVdINJBC+JEcAkkqBOuhDsuADdAKSiAxidARIIyFFCZ/20vmZ0ZvETeLMWLnD/z50/swpuqbdt/parqxmMPXIM3cAMOgNc3Bj30vgPO4kzb54p1cw5awT3YZgn20iNncKbtdcW6uQDSTP66hBdOLoHtd8W62QfeEGqHwPOQ38Kpcab1uGLP2DBviW37e8QXbrgAS7AGetBUOJOzmbG5G8PFCXgEnnEXMIuZ3QLcpmR44AnMuMBciKWZcwE+FynegWMQHk8uOJOzZdaShS8l7iI8wNky65OiFIg25SbOM4JvykmcZwRrOAWvA7zWdU2qP84zgjVwUKjxWtc1qf5Q6zFCymDrmlR/XDdCymDrmlR/XDeCNchbuhq0MVL9odZjBGs4Axz0MlzruibVH+cZwRpyE+cZwTflJM4zgm/KSZxnBN+UkzgPHyVfRkdAZq0p6tfxLWCjNk+FJyDOllnd65hnNCmWZMEFZoDHI69hlzyD7kgWbk/JcyF/8M+hNMDD6RV4AB/AM06BMzmbGZtjufePtSSuWI62+gab8yffjtsbCAAAAABJRU5ErkJggg==';
 export const ICON_CLOSE = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 5l10 10M15 5L5 15"/></svg>';
 
 export const ICON_SEARCH = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M12.6 12.6L17 17"/></svg>';

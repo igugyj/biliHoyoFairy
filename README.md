@@ -16,6 +16,13 @@
 
 配置键名与数据结构保持兼容，导入时会按当前默认配置清洗并合并规则。详细说明见 [docs/MIGRATION.md](docs/MIGRATION.md)。
 
+## 预览
+
+<div style="display: flex; overflow-x: auto; gap: 10px; padding: 10px; background: #f5f5f5; border-radius: 8px;">
+<img src="screenshots/image.png" alt="preview1" style="width: 49%; height: auto; flex-shrink: 0; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+<img src="screenshots/image_1.png" alt="preview2" style="width: 49%; height: auto; flex-shrink: 0; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+</div>
+
 ## 安装
 
 需要先安装 [Tampermonkey](https://www.tampermonkey.net/)（Chrome / Edge / Firefox）。
@@ -104,7 +111,7 @@ npm run build        # 输出 dist/main.js，不提交构建产物
 - [nanatuo/bilibili-blocker](https://github.com/nanatuo/bilibili-blocker)
 - [tjsky/TabulaBili](https://github.com/tjsky/TabulaBili)。
 
-面板中的 GitHub 图标路径来自 [GitHub Octicons](https://github.com/primer/octicons)（MIT License）。
+面板中的 GitHub 图标路径来自 [GitHub Octicons](https://github.com/primer/octicons)（MIT License）。左上角品牌标记取自哔哩哔哩官方 favicon（`https://www.bilibili.com/favicon.ico`），以内嵌 data URI 作单色遮罩使用，权利归哔哩哔哩所有。
 
 ## License
 

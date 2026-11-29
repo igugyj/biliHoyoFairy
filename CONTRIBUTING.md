@@ -72,7 +72,7 @@ Fork -> 新建分支(feat/xxx 或 fix/xxx) -> 改 src/ -> 本地校验 -> 浏览
 1. 从 `main` 建发布分支，运行 `npm run version -- 0.2.0` 同步版本号。
 2. 更新 `CHANGELOG.md`，提交发布 PR。
 3. 检查通过后合并，在 `main` 上打 tag：`git tag v0.2.0 && git push origin v0.2.0`。
-4. `Release` 工作流会重新校验、构建，把 `main.js` 推到 `release` 分支，并创建 GitHub Release。
+4. `Release` 工作流会重新校验、构建，把 `main.js` 与生成的 `README.md` 推到 `release` 分支，并用同一份内容创建 GitHub Release 正文。
 
 详细步骤与故障处理见 [docs/RELEASE.md](docs/RELEASE.md)。
 

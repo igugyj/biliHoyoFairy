@@ -49,6 +49,9 @@ describe('设置面板外壳', () => {
     expect(panel().getAttribute('role')).toBe('dialog');
     expect(navLabels()).toEqual(['基础', '过滤', '评论', '白名单', '订阅与名单', '工具', '关于']);
     expect(activeGroup()).toBe('base');
+    const brand = panel().querySelector('.bfb-mark');
+    expect(brand).not.toBeNull();
+    expect(brand?.querySelector('img')).toBeNull(); // 单色遮罩，不是彩色位图
   });
 
   it('点击侧栏切换分组，并更新标题与说明', () => {

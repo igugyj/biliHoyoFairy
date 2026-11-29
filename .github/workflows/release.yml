@@ -26,9 +26,17 @@ jobs:
           path: dist
       - name: Check tag matches source version
         run: npm run check:version
+      - name: Build release notes
+        env:
+          TAG: ${{ github.ref_name }}
+          NOTES: ${{ runner.temp }}/README.md
+        run: |
+          PREV=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)
+          node scripts/release-notes.mjs "${TAG#v}" "$NOTES" "$PREV"
       - name: Publish release branch
         env:
           TAG: ${{ github.ref_name }}
+          NOTES: ${{ runner.temp }}/README.md
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -42,11 +50,13 @@ jobs:
             git rm -rf . >/dev/null
           fi
           cp dist/main.js main.js
-          git add main.js
+          cp "$NOTES" README.md
+          git add main.js README.md
           git commit -m "release: ${TAG}"
           git push origin HEAD:release
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" dist/main.js --title "$TAG" --generate-notes
+          NOTES: ${{ runner.temp }}/README.md
+        run: gh release create "$TAG" dist/main.js --title "$TAG" --notes-file "$NOTES"

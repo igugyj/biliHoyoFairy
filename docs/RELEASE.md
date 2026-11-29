@@ -76,10 +76,11 @@ tag 必须与 `src/meta.js` 的版本一致。不一致时 `Release` 工作流�
 1. 调用 `verify.yml` 完成全部检查并构建 `dist/main.js`。
 2. 下载构建产物。
 3. 再次校验 tag 与源码版本。
-4. 更新 `release` 分支：若分支已存在，先 `fetch` 再检出；否则创建孤儿分支。清空内容后只放入 `main.js`，提交信息为 `release: vX.Y.Z`，普通 push，不 force push。
-5. 创建 GitHub Release，附带 `main.js` 与自动生成的 release notes。
+4. 生成发布正文：`scripts/release-notes.mjs` 从 `CHANGELOG.md` 抽取当前版本的段落，拼上 `.github/release-template.md` 的「安装与更新」段（Full Changelog 用 `compare/上一个tag...当前tag`，首次发布退回 `commits/`）；同一份内容既作为 GitHub Release 正文，也作为 release 分支的 `README.md`。
+5. 更新 `release` 分支：若分支已存在，先 `fetch` 再检出；否则创建孤儿分支。清空内容后放入 `main.js` 与 `README.md`，提交信息为 `release: vX.Y.Z`，普通 push，不 force push。
+6. 创建 GitHub Release，附带 `main.js`，正文使用上一步生成的 README。
 
-`release` 分支的内容应当始终只有一个 `main.js`。不要往该分支提交源码、文档或构建缓存。
+`release` 分支只保留 `main.js` 与 `README.md`。不要往该分支提交源码、文档或构建缓存。
 
 ## 5. 用户如何更新
 

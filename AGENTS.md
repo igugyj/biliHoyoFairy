@@ -56,7 +56,7 @@
 - Normal PRs do not bump versions. Do not run `npm run version` for a feature or fix.
 - A release PR runs `npm run version -- x.y.z`, updates `CHANGELOG.md`, and merges. Then push tag `vX.Y.Z` from `main`.
 - `src/meta.js` is the version source Tampermonkey reads; keep the exact `export const version = 'x.y.z';` line because CI parses it.
-- `Release` verifies, builds, publishes `release/main.js` with a normal commit, and creates a GitHub Release. The `release` branch contains only `main.js`; never force push.
+- `Release` verifies, builds, publishes `main.js` and a generated `README.md` to the `release` branch with a normal commit, and creates a GitHub Release. The release body is generated from `.github/release-template.md` plus the matching `CHANGELOG.md` section. Never force push.
 - Old users do not auto-update to this repository because the namespace and update URL changed. Migration docs must keep the explicit order: export old config, uninstall old script, install new script, import config.
 
 ## Docs

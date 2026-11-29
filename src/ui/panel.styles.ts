@@ -1,5 +1,7 @@
 // 设置面板样式：设计令牌 + 组件样式，作为 import 的副作用注入（启动即注入，不等面板打开）。
 // 所有选择器都带 bfb 前缀或限定在自有根节点内，避免与 B 站页面样式互相污染。
+import { BRAND_ICON } from './icons';
+
 GM_addStyle(`
   :root{
     --bfb-brand:#fb7299;
@@ -25,6 +27,7 @@ GM_addStyle(`
     --bfb-radius-sm:9px;
     --bfb-shadow:0 24px 70px rgba(15,18,25,.24);
     --bfb-font:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    --bfb-brand-icon:url("${BRAND_ICON}");
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -104,9 +107,10 @@ GM_addStyle(`
   #bfb-panel .bfb-shell{display:grid;grid-template-columns:222px minmax(0,1fr);width:100%;height:100%}
   #bfb-panel .bfb-sidebar{display:flex;flex-direction:column;gap:14px;padding:18px 14px;background:var(--bfb-surface-2);border-right:1px solid var(--bfb-border);min-height:0}
   #bfb-panel .bfb-brand{display:flex;align-items:center;gap:10px;padding:2px 6px 12px;border-bottom:1px solid var(--bfb-border)}
-  #bfb-panel .bfb-mark{width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;background:var(--bfb-brand);color:var(--bfb-on-brand);font-weight:700;font-size:17px}
+  #bfb-panel .bfb-mark{width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;background:transparent;color:var(--bfb-text)}
+  #bfb-panel .bfb-mark::before{content:"";width:26px;height:26px;background:currentColor;-webkit-mask:var(--bfb-brand-icon) center/contain no-repeat;mask:var(--bfb-brand-icon) center/contain no-repeat}
   #bfb-panel .bfb-brand-text{display:flex;flex-direction:column;min-width:0;line-height:1.35}
-  #bfb-panel .bfb-brand-text strong{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bfb-panel .bfb-brand-text strong{font-size:14px;font-weight:650;color:var(--bfb-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bfb-panel .bfb-brand-text span{font-size:11px;color:var(--bfb-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bfb-panel .bfb-nav{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
   #bfb-panel .bfb-nav-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:transparent;color:var(--bfb-muted);padding:9px 10px;border-radius:9px;font:inherit;font-size:13px;text-align:left;cursor:pointer}
@@ -120,7 +124,7 @@ GM_addStyle(`
   #bfb-panel .bfb-main{display:flex;flex-direction:column;min-width:0;min-height:0}
   #bfb-panel .bfb-topbar{display:flex;align-items:center;gap:14px;padding:15px 20px;border-bottom:1px solid var(--bfb-border);background:var(--bfb-surface)}
   #bfb-panel .bfb-heading{flex:1;min-width:0}
-  #bfb-panel .bfb-heading h2{margin:0;font-size:16px;font-weight:650;line-height:1.3}
+  #bfb-panel .bfb-heading h2{margin:0;font-size:16px;font-weight:650;line-height:1.3;color:var(--bfb-text)}
   #bfb-panel .bfb-heading p{margin:3px 0 0;font-size:12px;color:var(--bfb-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bfb-panel .bfb-search{display:flex;align-items:center;gap:6px;width:280px;max-width:42%;padding:7px 10px;border:1px solid var(--bfb-border);border-radius:9px;background:var(--bfb-bg);color:var(--bfb-muted);margin:0;font-weight:400}
   #bfb-panel .bfb-search:focus-within{border-color:var(--bfb-brand);box-shadow:0 0 0 2px rgba(251,114,153,.18)}
@@ -138,7 +142,7 @@ GM_addStyle(`
   #bfb-panel .bfb-content.searching .bfb-group.active{margin-bottom:22px}
   #bfb-panel .bfb-content.searching .bfb-group.active .grp-head{display:block}
   #bfb-panel .grp-head{display:none;margin:0 0 10px}
-  #bfb-panel .grp-head h3{margin:0;font-size:14px;font-weight:650}
+  #bfb-panel .grp-head h3{margin:0;font-size:14px;font-weight:650;color:var(--bfb-text)}
   #bfb-panel .grp-head p{margin:2px 0 0;font-size:12px;color:var(--bfb-muted);line-height:1.5}
 
   /* —— 分区与表单 —— */

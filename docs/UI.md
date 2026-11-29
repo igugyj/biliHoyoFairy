@@ -96,6 +96,8 @@ export const someSection: PanelSection = {
 - 正文与背景对比度至少 4.5:1；次要文字也不要用低到看不清的灰色。
 - 彩色底上的文字一律用 `--bfb-on-brand`、`--bfb-on-danger`、`--bfb-on-warning`，不要写死 `#fff`：品牌色较浅，白字达不到 AA，浅色主题下用深色前景。
 - 不使用 emoji。需要图标时使用 `ui/icons.ts` 中的内联 SVG，保持单色并跟随 `currentColor`。
+- 左上角品牌标记用 B 站官方 favicon 作内嵌单色遮罩：`currentColor` 跟随主题文字色，不占主题底色、不发外部请求；不要改成彩色位图或远程 URL。
+- 标题类元素（`h2` / `h3` / `strong`）必须显式写 `color:var(--bfb-text)`，不能只靠继承：B 站全局 `h2 { color:#000 }` 之类的规则会直接命中，暗黑模式下会把标题染黑。
 - 使用第三方图标时必须保留原许可与署名，并放在 README 的致谢区。
 - 按钮、输入框、列表块优先复用现有类：`.sec`、`.switch`、`.act`、`.ghost`、`.hint`、`.chip`、`.field`、`.toolbar`、`.numgrid`。
 - 不在分区里写内联颜色值；需要新颜色时先加令牌。

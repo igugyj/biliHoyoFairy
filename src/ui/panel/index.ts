@@ -120,7 +120,7 @@ function renderPanel(p: HTMLElement) {
   sidebar.className = 'bfb-sidebar';
   sidebar.innerHTML = `
     <div class="bfb-brand">
-      <span class="bfb-mark" aria-hidden="true">B</span>
+      <span class="bfb-mark" aria-hidden="true"></span>
       <span class="bfb-brand-text"><strong>biliHoyoFairy</strong><span>抗击黑潮 · v${escapeHtml(VERSION)}</span></span>
     </div>
     <nav class="bfb-nav" aria-label="设置分组"></nav>
