@@ -41,6 +41,7 @@
   var SCHEMA_VERSION = 1;
   var SUB_STORE_KEY = "bfb_subs_v1";
   var BLACKLIST_MANAGE_URL = "https://account.bilibili.com/account/blacklist";
+  var REPO_URL = "https://github.com/gendu-amd/biliHoyoFairy";
   var ATTR_API = "data-bfb-api";
   var ATTR_BLOCKED = "data-bfb-blocked";
   var PROCESSED = "data-bfb-done";
@@ -410,6 +411,8 @@
     hideLiveCard: false,
     // 屏蔽信息流里的直播推荐卡（首页/动态里链向 live.bilibili.com 的卡）
     hideHotSearch: false,
+    badgeCompact: false,
+    // 默认详细：`已拦截 n（共N）`；开了才收成 `🛡 n`
     apiFilters: false,
     // 精确过滤总开关（关闭时完全不联网）
     hideCharging: false,
@@ -1850,8 +1853,17 @@
     b.classList.toggle("off", !CONFIG.enabled);
     const degraded = CONFIG.enabled && healthDegraded();
     b.classList.toggle("warn", degraded);
-    b.title = degraded ? "⚠ 拦截可能已失效，点开看「工具 → 🩺 运行自检」" : "点击打开设置";
-    b.textContent = CONFIG.enabled ? `${degraded ? "⚠" : "🛡"} 已拦截 ${sessionBlocked}（共${CONFIG.blockedCount}）` : "🛡 已暂停";
+    b.classList.toggle("compact", CONFIG.badgeCompact);
+    const detail = CONFIG.enabled ? `已拦截 ${sessionBlocked}（共${CONFIG.blockedCount}）` : "已暂停";
+    const warn = "⚠ 拦截可能已失效，点开看「工具 → 🩺 运行自检」";
+    if (CONFIG.badgeCompact) {
+      const icon = !CONFIG.enabled ? "⏸" : degraded ? "⚠" : "🛡";
+      b.textContent = `${icon} ${sessionBlocked}`;
+      b.title = degraded ? `${detail} · ${warn}` : `${detail} · 点击打开设置`;
+    } else {
+      b.title = degraded ? warn : "点击打开设置";
+      b.textContent = CONFIG.enabled ? `${degraded ? "⚠" : "🛡"} ${detail}` : "🛡 已暂停";
+    }
   }
   function toastContainer() {
     let c = document.getElementById("bfb-toasts");
@@ -3542,6 +3554,8 @@
     .bfb-tag .rs{white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
     .bfb-tag button{border:none;border-radius:6px;background:#fff;color:#1b7a3d;font-size:11px;padding:2px 6px;cursor:pointer;white-space:nowrap}
     #bfb-badge{position:fixed;right:18px;bottom:18px;z-index:99999;background:#fb7299;color:#fff;border-radius:24px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);font-family:system-ui,Arial;user-select:none}
+    /* 简洁模式：只剩「图标+本次拦截数」，收紧内边距与字号，少占页面空间（明细走 title 悬停） */
+    #bfb-badge.compact{padding:6px 10px;font-size:12px}
     #bfb-badge.off{background:#999}
     #bfb-badge.warn{background:#e67e22}
     #bfb-ctxmenu{position:fixed;z-index:100002;background:#fff;border:1px solid #ffd5e2;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);overflow:hidden;min-width:210px;font-family:system-ui,Arial}
@@ -3572,10 +3586,19 @@
     #bfb-panel .bfb-sub-url{font-size:11px;color:#6e6e6e;word-break:break-all;margin-top:4px}
     #bfb-panel .bfb-sub-status{font-size:11px;color:#6e6e6e;margin-top:4px}
     #bfb-panel .bfb-listta{width:100%;box-sizing:border-box;resize:vertical;font-family:monospace;font-size:12px;padding:6px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#222}
-    #bfb-panel{position:fixed;top:0;right:0;width:400px;max-width:94vw;height:100vh;z-index:100000;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,.2);overflow:auto;overscroll-behavior:contain;font-family:system-ui,Arial;transform:translateX(100%);transition:transform .25s}
+    #bfb-panel{position:fixed;top:0;right:0;width:400px;max-width:94vw;height:100vh;z-index:100000;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,.2);overflow:auto;overscroll-behavior:contain;font-family:system-ui,Arial;transform:translateX(100%);transition:transform .25s;--bfb-title-h:66px}
     #bfb-panel.open{transform:translateX(0)}
-    #bfb-panel h2{margin:0;padding:14px 16px;background:#fb7299;color:#fff;font-size:16px;position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;z-index:2}
-    #bfb-panel h2 .x{cursor:pointer}
+    /* 标题栏两行。height 与 .tabs 的吸顶偏移都引用 --bfb-title-h——它必须等于
+       padding(14*2) + 第一行(20) + 行间距(2) + 第二行(16) = 66px，改字号/行数时同步改。 */
+    #bfb-panel h2{margin:0;padding:14px 16px;height:var(--bfb-title-h);box-sizing:border-box;background:#fb7299;color:#fff;font-size:16px;position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;gap:2px;z-index:2}
+    #bfb-panel h2 .ttl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:20px}
+    #bfb-panel h2 .ttl-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #bfb-panel h2 .ttl-row.sub{justify-content:flex-start;gap:6px;line-height:16px;font-size:12px}
+    #bfb-panel h2 .ttl-row.sub small{font-size:12px;font-weight:normal;opacity:.75}
+    #bfb-panel h2 .x{cursor:pointer;flex:0 0 auto}
+    /* 标题栏 GitHub 图标（跳仓库）：白底粉底都靠 currentColor 走 h2 的 #fff */
+    #bfb-panel h2 .gh{flex:0 0 auto;display:inline-flex;align-items:center;color:#fff;opacity:.85;line-height:0;border-radius:5px}
+    #bfb-panel h2 .gh:hover{opacity:1}
     #bfb-panel .sec{padding:13px 16px;border-bottom:1px solid #f0f0f0}
     #bfb-panel .sec.allow{background:#f3fbf4}
     #bfb-panel label{font-size:13px;color:#444;display:block;margin-bottom:6px;font-weight:600}
@@ -3673,7 +3696,7 @@
     #bfb-panel .chip.uidchip::before{content:"账号";font-size:9px;background:#6b4dff;color:#fff;border-radius:5px;padding:0 4px;margin-right:2px}
     #bfb-panel .chip.group{background:#ede9fe;color:#5b21b6;border-color:#ddd6fe}
     /* —— 分组 Tab —— */
-    #bfb-panel .tabs{position:sticky;top:48px;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid #f0f0f0;overscroll-behavior:contain}
+    #bfb-panel .tabs{position:sticky;top:var(--bfb-title-h);z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid #f0f0f0;overscroll-behavior:contain}
     #bfb-panel .tab{flex:0 0 auto;padding:6px 13px;border-radius:16px;background:#f3f3f3;color:#666;font-size:13px;cursor:pointer;border:none;white-space:nowrap;font-weight:600;transition:.15s}
     #bfb-panel .tab:hover{background:#ffe3ec;color:#fb7299}
     #bfb-panel .tab.active{background:linear-gradient(135deg,#fb7299,#ff9bb6);color:#fff;box-shadow:0 2px 8px rgba(251,114,153,.35)}
@@ -4159,6 +4182,7 @@
       <div class="switch"><input type="checkbox" id="bfb-review"> 🔍 审查模式（不隐藏，仅标记被拦视频并提供就地放行，便于核对）</div>
       <div class="switch"><input type="checkbox" id="bfb-rclick"> 右键卡片弹出菜单（屏蔽、拉黑、加入白名单）</div>
       <div class="switch"><input type="checkbox" id="bfb-hoverbtn"> 悬停卡片显示快捷「拉黑 / 不看这个」按钮</div>
+      <div class="switch"><input type="checkbox" id="bfb-badge-compact"> 角标简洁模式（仅图标+拦截数，完整信息看悬停提示）</div>
       <div class="switch"><input type="checkbox" id="bfb-collab"> 联合投稿一并拉黑合作者</div>
       <div class="switch"><input type="checkbox" id="bfb-fuzzy"> 反绕过模糊匹配（「原 神」「原.神」同样拦截；隐形字符始终拦截）</div>
       <div class="switch"><input type="checkbox" id="bfb-trad"> 简繁归一（规则写「原神」也能拦住繁体标题；单向繁→简）</div>
@@ -4174,6 +4198,7 @@
       bindControl(sw, "bfb-review", CONFIG, "reviewMode", { after: rescanAfterRuleChange });
       bindControl(sw, "bfb-rclick", CONFIG, "rightClickBlock");
       bindControl(sw, "bfb-hoverbtn", CONFIG, "cardHoverBtn", { after: hideHoverBtn });
+      bindControl(sw, "bfb-badge-compact", CONFIG, "badgeCompact", { after: updateBadge });
       bindControl(sw, "bfb-collab", CONFIG, "blacklistCollab");
       bindControl(sw, "bfb-fuzzy", CONFIG, "fuzzyMatch", { after: rescanAfterRuleChange });
       bindControl(sw, "bfb-trad", CONFIG, "tradNorm", { after: rescanAfterRuleChange });
@@ -5432,7 +5457,17 @@ ${r.line}`, {
     p.innerHTML = "";
     setStatsRefresh(null);
     const h2 = document.createElement("h2");
-    h2.innerHTML = `🛡 biliHoyoFairy · 抗击黑潮 <small style="font-weight:normal;opacity:.6;font-size:12px">v${VERSION} · ${pageType()}</small> <span class="x" role="button" tabindex="0" aria-label="关闭设置面板">✕</span>`;
+    h2.innerHTML = `
+    <span class="ttl-row">
+      <span class="ttl-name">🛡 biliHoyoFairy · 抗击黑潮</span>
+      <span class="x" role="button" tabindex="0" aria-label="关闭设置面板">✕</span>
+    </span>
+    <span class="ttl-row sub">
+      <small>v${escapeHtml(VERSION)} ·</small>
+      <a class="gh" href="${REPO_URL}" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+    </span>`;
     p.appendChild(h2);
     const xBtn = q(h2, ".x");
     xBtn.onclick = closePanel;
