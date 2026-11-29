@@ -13,3 +13,6 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+biliHoyoFairy.user.js
+package-lock.json
