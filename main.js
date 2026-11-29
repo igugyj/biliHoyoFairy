@@ -3,7 +3,7 @@
 // @name:zh-CN   B站(bilibili)推荐流净化·屏蔽拉黑去广告 — biliHoyoFairy 抗击黑潮
 // @name:en      biliHoyoFairy — bilibili Feed Cleaner, Blocker & Account Blacklist
 // @namespace    https://github.com/igugyj/biliHoyoFairy
-// @version      0.1.0
+// @version      0.1.1
 // @description  B站(bilibili/哔哩哔哩)推荐流净化与屏蔽脚本：屏蔽黑流量、引战视频、商业广告与不想看的 UP 主。支持按 标签/UP主/UID/关键词(可正则)/分区/时长/播放量/BV 精准过滤；覆盖首页/热门/排行榜/搜索/播放页/动态/评论区；白名单优先防误伤；内置预置关键词库与规则订阅。
 // @description:en  Clean up & block the bilibili recommendation feed: hide clickbait, flame-bait, ads and unwanted UP owners. Filter by tag/UP/UID/keyword(regex)/category/duration/views/BV across home, popular, ranking, search, video, dynamic pages and comments; whitelist priority; preset keyword library and rule subscriptions.
 // @author       gendu-amd,igugyj
@@ -3329,6 +3329,7 @@
   }
 
   // src/ui/icons.ts
+  var BRAND_ICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAGmSURBVFhHxZcxTsNAEEVdINJBC+JEcAkkqBOuhDsuADdAKSiAxidARIIyFFCZ/20vmZ0ZvETeLMWLnD/z50/swpuqbdt/parqxmMPXIM3cAMOgNc3Bj30vgPO4kzb54p1cw5awT3YZgn20iNncKbtdcW6uQDSTP66hBdOLoHtd8W62QfeEGqHwPOQ38Kpcab1uGLP2DBviW37e8QXbrgAS7AGetBUOJOzmbG5G8PFCXgEnnEXMIuZ3QLcpmR44AnMuMBciKWZcwE+FynegWMQHk8uOJOzZdaShS8l7iI8wNky65OiFIg25SbOM4JvykmcZwRrOAWvA7zWdU2qP84zgjVwUKjxWtc1qf5Q6zFCymDrmlR/XDdCymDrmlR/XDeCNchbuhq0MVL9odZjBGs4Axz0MlzruibVH+cZwRpyE+cZwTflJM4zgm/KSZxnBN+UkzgPHyVfRkdAZq0p6tfxLWCjNk+FJyDOllnd65hnNCmWZMEFZoDHI69hlzyD7kgWbk/JcyF/8M+hNMDD6RV4AB/AM06BMzmbGZtjufePtSSuWI62+gab8yffjtsbCAAAAABJRU5ErkJggg==";
   var ICON_CLOSE = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 5l10 10M15 5L5 15"/></svg>';
   var ICON_SEARCH = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M12.6 12.6L17 17"/></svg>';
   var ICON_GITHUB = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
@@ -3359,6 +3360,7 @@
     --bfb-radius-sm:9px;
     --bfb-shadow:0 24px 70px rgba(15,18,25,.24);
     --bfb-font:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    --bfb-brand-icon:url("${BRAND_ICON}");
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -3438,9 +3440,10 @@
   #bfb-panel .bfb-shell{display:grid;grid-template-columns:222px minmax(0,1fr);width:100%;height:100%}
   #bfb-panel .bfb-sidebar{display:flex;flex-direction:column;gap:14px;padding:18px 14px;background:var(--bfb-surface-2);border-right:1px solid var(--bfb-border);min-height:0}
   #bfb-panel .bfb-brand{display:flex;align-items:center;gap:10px;padding:2px 6px 12px;border-bottom:1px solid var(--bfb-border)}
-  #bfb-panel .bfb-mark{width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;background:var(--bfb-brand);color:var(--bfb-on-brand);font-weight:700;font-size:17px}
+  #bfb-panel .bfb-mark{width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;background:transparent;color:var(--bfb-text)}
+  #bfb-panel .bfb-mark::before{content:"";width:26px;height:26px;background:currentColor;-webkit-mask:var(--bfb-brand-icon) center/contain no-repeat;mask:var(--bfb-brand-icon) center/contain no-repeat}
   #bfb-panel .bfb-brand-text{display:flex;flex-direction:column;min-width:0;line-height:1.35}
-  #bfb-panel .bfb-brand-text strong{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bfb-panel .bfb-brand-text strong{font-size:14px;font-weight:650;color:var(--bfb-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bfb-panel .bfb-brand-text span{font-size:11px;color:var(--bfb-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bfb-panel .bfb-nav{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
   #bfb-panel .bfb-nav-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:transparent;color:var(--bfb-muted);padding:9px 10px;border-radius:9px;font:inherit;font-size:13px;text-align:left;cursor:pointer}
@@ -3454,7 +3457,7 @@
   #bfb-panel .bfb-main{display:flex;flex-direction:column;min-width:0;min-height:0}
   #bfb-panel .bfb-topbar{display:flex;align-items:center;gap:14px;padding:15px 20px;border-bottom:1px solid var(--bfb-border);background:var(--bfb-surface)}
   #bfb-panel .bfb-heading{flex:1;min-width:0}
-  #bfb-panel .bfb-heading h2{margin:0;font-size:16px;font-weight:650;line-height:1.3}
+  #bfb-panel .bfb-heading h2{margin:0;font-size:16px;font-weight:650;line-height:1.3;color:var(--bfb-text)}
   #bfb-panel .bfb-heading p{margin:3px 0 0;font-size:12px;color:var(--bfb-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bfb-panel .bfb-search{display:flex;align-items:center;gap:6px;width:280px;max-width:42%;padding:7px 10px;border:1px solid var(--bfb-border);border-radius:9px;background:var(--bfb-bg);color:var(--bfb-muted);margin:0;font-weight:400}
   #bfb-panel .bfb-search:focus-within{border-color:var(--bfb-brand);box-shadow:0 0 0 2px rgba(251,114,153,.18)}
@@ -3472,7 +3475,7 @@
   #bfb-panel .bfb-content.searching .bfb-group.active{margin-bottom:22px}
   #bfb-panel .bfb-content.searching .bfb-group.active .grp-head{display:block}
   #bfb-panel .grp-head{display:none;margin:0 0 10px}
-  #bfb-panel .grp-head h3{margin:0;font-size:14px;font-weight:650}
+  #bfb-panel .grp-head h3{margin:0;font-size:14px;font-weight:650;color:var(--bfb-text)}
   #bfb-panel .grp-head p{margin:2px 0 0;font-size:12px;color:var(--bfb-muted);line-height:1.5}
 
   /* —— 分区与表单 —— */
@@ -5322,7 +5325,7 @@ ${r.line}`, {
     sidebar.className = "bfb-sidebar";
     sidebar.innerHTML = `
     <div class="bfb-brand">
-      <span class="bfb-mark" aria-hidden="true">B</span>
+      <span class="bfb-mark" aria-hidden="true"></span>
       <span class="bfb-brand-text"><strong>biliHoyoFairy</strong><span>抗击黑潮 · v${escapeHtml(VERSION)}</span></span>
     </div>
     <nav class="bfb-nav" aria-label="设置分组"></nav>
