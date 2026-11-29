@@ -2,7 +2,7 @@
 // 单卡处理有错误边界，异形卡不会中断整轮扫描。
 import { CONFIG } from './config';
 import { ATTR_API, ATTR_BLOCKED, PROCESSED, GUTTER_RECALC_MS } from './constants';
-import { cellOf, isUnsafeHideTarget, UNPROCESSED_CARD_SELECTOR } from './page';
+import { cellOf, isUnsafeHideTarget, searchPageExempt, UNPROCESSED_CARD_SELECTOR } from './page';
 import { SWIPE_BANNER } from './selectors';
 import { extractCardInfo, cacheCardInfo } from './cardinfo';
 import type { CardInfo } from './cardinfo';
@@ -122,6 +122,9 @@ function fixParityGutter(box: Element | null): void {
 }
 
 export function blockVideo(card: HTMLElement, reason: string, info: CardInfo): void {
+  // 搜索页豁免在这里也拦一道：API 评估是异步的，用户可能在请求返回前打开/关闭开关，
+  // 只在 scanAll 入口判会让「关掉豁免才生效、打开豁免却继续隐」这类残留出现。
+  if (searchPageExempt(CONFIG.skipSearchPage)) return;
   if (CONFIG.reviewMode) {
     markCard(card, reason, info);
   } else {
@@ -225,7 +228,7 @@ function queryAllRoots(selector: string): HTMLElement[] {
 }
 
 export function scanAll(): void {
-  if (!CONFIG.enabled) return;
+  if (!CONFIG.enabled || searchPageExempt(CONFIG.skipSearchPage)) return;
   // 只取**未处理**的卡：稳态下页面上绝大多数卡都已处理，把它们全取回来再逐个 getAttribute
   // 是每 250ms 白做一遍的活。语义不变（已处理的本来就会被跳过），只是让选择器引擎代劳。
   const cards = timed('scan.query', () => queryAllRoots(UNPROCESSED_CARD_SELECTOR));

@@ -3,15 +3,25 @@
 import { CELL_CONTAINERS, UNSAFE_HIDE_CONTAINERS, VIDEO_CARD_SELECTORS } from './selectors';
 import { PROCESSED } from './constants';
 
-const IS_SEARCH = location.host === 'search.bilibili.com';
+const SEARCH_HOST = 'search.bilibili.com';
 const IS_DYNAMIC = location.host === 't.bilibili.com';
+
+// 动态读取 host 而不是在模块加载时定死：搜索页是独立域名，但测试与将来的站点调整都不该被模块初始化顺序绑住。
+export function isSearchPage(): boolean {
+  return location.host === SEARCH_HOST;
+}
+
+// 搜索页结果豁免。开关放在 page 层而不是各调用点，网络拦截与 DOM 兜底才能共用同一个判据。
+export function searchPageExempt(skip: boolean): boolean {
+  return skip && isSearchPage();
+}
 
 export function pageType(): string {
   const h = location.href;
   if (IS_DYNAMIC) return '动态';
   if (h.includes('/v/popular/rank') || h.includes('/ranking')) return '排行榜';
   if (h.includes('/v/popular')) return '热门';
-  if (IS_SEARCH) return '搜索页';
+  if (isSearchPage()) return '搜索页';
   if (/^https:\/\/www\.bilibili\.com\/?($|\?|#)/.test(h)) return '首页';
   if (h.includes('/video/')) return '播放页';
   return '其他';
@@ -34,7 +44,7 @@ export function cellOf(el: Element): Element {
     const fc = el.closest(sel);
     if (fc) return fc;
   }
-  if (IS_SEARCH && el.parentElement && el.parentElement !== document.body) return el.parentElement;
+  if (isSearchPage() && el.parentElement && el.parentElement !== document.body) return el.parentElement;
   return el;
 }
 // 护栏：隐藏时别误删大容器/含多卡的元素（会连带删掉加载哨兵）。

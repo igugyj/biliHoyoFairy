@@ -129,6 +129,16 @@ describe('filterFeedJson：按规则就地删项', () => {
 });
 
 describe('filterFeedJson：开关与容错', () => {
+  const withHost = (host: string, fn: () => void) => {
+    const old = location.host;
+    location.host = host;
+    try {
+      fn();
+    } finally {
+      location.host = old;
+    }
+  };
+
   it('总开关关闭时一项不删', () => {
     CONFIG.block.keywords.push('原神');
     CONFIG.enabled = false;
@@ -145,6 +155,30 @@ describe('filterFeedJson：开关与容错', () => {
     const json = clone(rcmd);
     expect(filterFeedJson(URLS.rcmd, json)).toBe(0);
     expect(json.data.item.length).toBe(3);
+  });
+
+  it('不过滤搜索页默认开启：搜索接口一项不删', () => {
+    CONFIG.block.keywords.push('原神速通');
+    expect(CONFIG.skipSearchPage).toBe(true);
+    rebuildRules();
+    withHost('search.bilibili.com', () => {
+      const json = clone(searchAll);
+      expect(filterFeedJson(URLS.searchAll, json)).toBe(0);
+      const g = json.data.result.find((x: any) => x.result_type === 'video')!;
+      expect(g.data.length).toBe(2);
+    });
+  });
+
+  it('关掉豁免后搜索接口按规则删项', () => {
+    CONFIG.block.keywords.push('原神速通');
+    CONFIG.skipSearchPage = false;
+    rebuildRules();
+    withHost('search.bilibili.com', () => {
+      const json = clone(searchAll);
+      expect(filterFeedJson(URLS.searchAll, json)).toBe(1);
+      const g = json.data.result.find((x: any) => x.result_type === 'video')!;
+      expect(g.data.map((x: any) => x.bvid)).toEqual(['BV1kk411k1k1']);
+    });
   });
 
   it('非零 code / 缺 data / 未注册 URL 一律零改动', () => {

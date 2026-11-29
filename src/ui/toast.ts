@@ -74,6 +74,9 @@ export interface ToastAction {
 // kind 决定左侧色条（默认 info=原样）：success 绿 / warn 橙 / error 红，便于一眼区分操作结果。
 // action：可选行内按钮（如「撤销」）；带 action 时默认延长停留到 8s，给用户反应时间。
 export function toast(msg: string, kind: ToastKind = 'info', action?: ToastAction, ms?: number): void {
+  // 简洁模式只要角标那一个数字，浮动提示一律静默（错误仍写控制台与面板日志）。
+  // 放在最前面：连容器都不建，免得留下一个空的 #bfb-toasts 占位。
+  if (CONFIG.badgeCompact) return;
   const t = document.createElement('div');
   t.className = 'bfb-toast' + (kind !== 'info' ? ' ' + kind : '');
   t.title = '点击关闭';

@@ -31,6 +31,9 @@ describe('0.0.8 配置兼容', () => {
     expect(incoming.apiFilters).toBe(true);
     // 已移除的功能不应再出现在导入结果里
     expect(incoming.rightClickBlock).toBeUndefined();
+    // 新增的搜索页豁免：旧文件没有这个键，由默认值补齐为开启
+    expect(DEFAULT_CONFIG.skipSearchPage).toBe(true);
+    expect(incoming.skipSearchPage).toBeUndefined();
   });
 
   it('导入时剔除不可移植键，但规则取并集', () => {
@@ -43,6 +46,7 @@ describe('0.0.8 配置兼容', () => {
     expect(draft.subscriptions).toEqual([]);
     expect(draft.uidNames).toEqual({});
     expect(draft.blockedCount).toBe(0);
+    expect(draft.skipSearchPage).toBe(true);
     expect(countRules(draft)).toBeGreaterThan(0);
   });
 

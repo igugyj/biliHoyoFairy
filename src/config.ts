@@ -68,6 +68,8 @@ export interface AppConfig {
   schemaVersion: number;
   enabled: boolean;
   reviewMode: boolean;
+  // 搜索页豁免：搜索是用户主动发起的查询，默认不参与过滤（只豁免 search.bilibili.com）。
+  skipSearchPage: boolean;
   cardHoverBtn: boolean;
   fuzzyMatch: boolean;
   // 简繁归一：匹配前把繁体归到简体，「原神/原神」互通（单向，见 match/t2s.ts）。
@@ -78,7 +80,7 @@ export interface AppConfig {
   hideAd: boolean;
   hideLiveCard: boolean;
   hideHotSearch: boolean;
-  // 角标简洁模式：右下角常驻角标只显示 图标+本次拦截数（完整信息走 title 悬停）。
+  // 角标简洁模式：右下角角标只显示本次拦截数，并静默所有 toast（完整信息走 title 悬停）。
   badgeCompact: boolean;
   apiFilters: boolean;
   hideCharging: boolean;
@@ -104,6 +106,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   schemaVersion: SCHEMA_VERSION,
   enabled: true,
   reviewMode: false, // 审查模式：被拦视频不删/不隐，而是标记+就地放行，便于核对防误伤
+  skipSearchPage: true, // 默认豁免搜索页：用户主动搜的内容保持原样，避免把查询结果清空
   cardHoverBtn: false, // 悬停卡片时显示快捷「拉黑」浮层按钮（独立浮层，不改 B 站卡片 DOM）
   fuzzyMatch: true, // 反绕过：普通关键词匹配前剔除分隔符（“原 神/原.神”也命中）；隐形字符始终剔除
   tradNorm: false, // 简繁归一（默认关：多数用户用不到，且要多建一张 2.8k 条的表）

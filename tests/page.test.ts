@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { cellOf, isUnsafeHideTarget } from '../src/page';
+import { cellOf, isSearchPage, isUnsafeHideTarget, searchPageExempt } from '../src/page';
 import { El, installDocument } from './helpers/dom';
 
 // B 站首页 2026-08 的真实结构（抓自线上 HTML）：
@@ -39,6 +39,24 @@ describe('cellOf', () => {
     const wrap = new El('div', 'whatever');
     const card = wrap.appendChild(new El('div', 'bili-video-card'));
     expect(cellOf(card as any)).toBe(card);
+  });
+});
+
+describe('搜索页豁免', () => {
+  const originalHost = location.host;
+  afterEach(() => {
+    location.host = originalHost;
+  });
+
+  it('只有搜索域名且开关打开时才豁免', () => {
+    location.host = 'search.bilibili.com';
+    expect(isSearchPage()).toBe(true);
+    expect(searchPageExempt(true)).toBe(true);
+    expect(searchPageExempt(false)).toBe(false);
+
+    location.host = 'www.bilibili.com';
+    expect(isSearchPage()).toBe(false);
+    expect(searchPageExempt(true)).toBe(false);
   });
 });
 

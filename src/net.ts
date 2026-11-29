@@ -2,6 +2,7 @@
 // 把命中本地规则的项从数组删掉，让页面只渲染保留项。只读不发——不重发请求、不需 WBI、不触发风控。
 import { CONFIG } from './config';
 import { log, logErr } from './logging';
+import { searchPageExempt } from './page';
 import { normDynamicItem, normFeedItem } from './cardinfo';
 import type { CardInfo } from './cardinfo';
 import { matchRule } from './match/engine';
@@ -74,7 +75,8 @@ export function filterFeedJson(url: string, json: any): number {
   health.feedParsed++;
   health.feedItems += arr.length;
   // 审查模式下不在数据层删项，让视频照常渲染，交给 DOM 层标记，便于核对
-  if (!CONFIG.enabled || CONFIG.reviewMode) return 0;
+  // 搜索页豁免：搜索是用户主动查询的「结果」，默认一概不动，哪怕规则同样命中。
+  if (!CONFIG.enabled || CONFIG.reviewMode || searchPageExempt(CONFIG.skipSearchPage)) return 0;
   let removed = 0;
   for (let i = arr.length - 1; i >= 0; i--) {
     try {

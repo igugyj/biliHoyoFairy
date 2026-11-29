@@ -109,6 +109,7 @@ main.ts                       装配与启动
 - 分区之间不互相 import，也不 import `ui/panel/index.ts`；需要整面板重渲时调 `ctx.rerender()`。
 - 低层模块不 import 面板；需要打开或刷新面板时用 `ui/hooks.ts`。
 - `rules.ts` 之外的代码不要直接改规则数组；规则变更必须经过 `rules.ts` 以触发存盘与重扫。
+- 搜索页豁免统一走 `page.ts` 的 `searchPageExempt(CONFIG.skipSearchPage)`；网络层与 DOM 层不得各写一份域名判断，否则两层会对同一页做出相反结论。
 - `tsc --noEmit` 是依赖关系的安全网：抽模块时漏 import 会在编译期报错。
 
 ## 4. 注入 seam
