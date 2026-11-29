@@ -11,7 +11,7 @@ export const commentSection: PanelSection = {
     const cmt = document.createElement('div');
     cmt.className = 'sec';
     cmt.innerHTML = `
-      <label>💬 评论区过滤</label>
+      <label>评论区过滤</label>
       <div class="switch"><input type="checkbox" id="bfb-cmt"> <b>启用评论区过滤</b></div>
       <div class="hint">仅在含评论的页面生效；以下规则与视频黑名单相互独立。</div>
       <div id="bfb-cmt-body" style="margin-top:6px">
@@ -23,7 +23,7 @@ export const commentSection: PanelSection = {
         <div class="switch"><input type="checkbox" id="bfb-cmt-callonly"> 隐藏 只含 @他人 的空评论</div>
         <div class="switch"><input type="checkbox" id="bfb-cmt-emoji"> 隐藏 纯表情评论</div>
         <div class="switch"><input type="checkbox" id="bfb-cmt-collapse"> 命中后折叠为一行（点击展开），而非直接隐藏</div>
-        <label style="margin-top:10px">⭐ 免过滤（白名单）</label>
+        <label style="margin-top:10px">免过滤（白名单）</label>
         <div class="switch"><input type="checkbox" id="bfb-cmt-up"> UP 主的评论</div>
         <div class="switch"><input type="checkbox" id="bfb-cmt-pin"> 置顶评论</div>
         <div class="switch"><input type="checkbox" id="bfb-cmt-me"> 我自己 / @我 的评论</div>
@@ -54,19 +54,19 @@ export const commentSection: PanelSection = {
     syncCmtBody();
 
     renderListField(host, {
-      label: '🚫 评论关键词',
+      label: '评论关键词',
       placeholder: '如：引战词 或 /.../',
       hint: '评论正文命中即隐藏。普通词为包含匹配，/.../ 为正则。与视频关键词相互独立。',
       model: chipModel(CONFIG.comment.keywords, false, 'comment.keywords'),
     });
     renderListField(host, {
-      label: '🚫 评论用户名（精确）',
+      label: '评论用户名（精确）',
       placeholder: '精确用户名',
-      hint: '按评论者用户名精确隐藏其评论。可在评论区右键用户名快捷加入。',
+      hint: '按评论者用户名精确隐藏其评论。',
       model: chipModel(CONFIG.comment.userNames, false, 'comment.userNames'),
     });
     renderListField(host, {
-      label: '🚫 用户名关键词',
+      label: '用户名关键词',
       placeholder: '如：营销 或 /.../',
       hint: '按评论者昵称关键词隐藏。普通词为包含匹配，/.../ 为正则。',
       model: chipModel(CONFIG.comment.userNameKeywords, false, 'comment.userNameKeywords'),

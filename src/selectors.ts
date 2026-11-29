@@ -23,18 +23,10 @@ export const VIDEO_CARD_SELECTORS = [
 // BewlyCat 的卡片内层类名恰好也是 .video-card，上面那条已能命中；下面 CARD_* 里带 BewlyCat
 // 标注的几条补的是它的字段类名（否则卡认得出、标题和 UP 名却抠不到）。
 
-// —— 播放页「当前视频的 UP 主」信息区（只服务于右键菜单）——
-// ⚠ 故意不进 VIDEO_CARD_SELECTORS：那是扫描器的输入，混进去会让 UP 信息区被当成卡片隐藏。
-// 定位主要靠「指向 space.bilibili.com 的链接」，下面两条只用来补 UP 名的显示文本。
-export const VIDEO_PAGE_UP_BOX = '.up-info-container, .membersinfo-upcard, .up-detail, .video-info-container';
-export const VIDEO_PAGE_UP_NAME = '.up-name, .up-name__text';
-// 顶栏：里面也有指向 space 的链接（你自己的头像），右键它不该弹屏蔽菜单。
-export const PAGE_HEADER_SELECTOR = '.bili-header, #biliMainHeader, #bili-header-container';
-
 // —— 隐藏目标定位 ——
 // 网格格子容器：隐藏时上移到它，避免只隐内层留下空洞/黑框。
 //
-// ⚠ 顺序即优先级，**由外到内**，必须逐个 closest() 试，不能 join 成一条选择器。
+// 注意：顺序即优先级，**由外到内**，必须逐个 closest() 试，不能 join 成一条选择器。
 // `closest('a, b')` 返回的是**最近的祖先**，不是「优先级最高的那个选择器」——
 // 首页真实结构是 .container(display:grid) > .feed-card > .bili-feed-card > .bili-video-card，
 // 其中网格项是 .feed-card。join 写法会命中更近的 .bili-feed-card 就停下，
@@ -77,7 +69,7 @@ export const CARD_DURATION_SELECTORS = [
   '.bili-dyn-card-video__duration',
   '.video-card-cover-stats__item--duration', // BewlyCat
 ];
-// ⚠ 必须带父级 cover-stat-* 限定：BewlyCat 的播放/弹幕/点赞/时长共用 __value 这一个类名，
+// 注意：必须带父级 cover-stat-* 限定：BewlyCat 的播放/弹幕/点赞/时长共用 __value 这一个类名，
 // 只写子类名会按文档序取第一个，顺序取决于用户的显示设置。
 export const CARD_VIEWS_SELECTORS = [
   '.bili-video-card__stats--item',

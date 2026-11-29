@@ -16,7 +16,7 @@ const SYNTAX_CHEATSHEET =
   '· <code>title:原神</code> / <code>up:营销号</code> / <code>part:资讯</code> —— 只匹配 标题 / UP 名 / 分区（不写前缀 = 三者都匹配）<br>' +
   '· <code>原神 鸣潮</code> —— 仅「组合标签」字段：<b>同时</b>含这一组全部标签才屏蔽<br>' +
   '· 一次可粘贴多条，用<b>换行</b>或<b>逗号</b>分隔；以 <code>/</code> 开头的行整行保留，不会被逗号拆断<br>' +
-  '· 拿不准就用「工具 → 🧪 正则测试器」先试，它会告诉你会不会被引擎拒收';
+  '· 拿不准就用「工具 → 正则测试器」先试，它会告诉你会不会被引擎拒收';
 
 // 记住每个字段的折叠状态（renderPanel 重建时保留）。
 const collapseState: Record<string, boolean> = {};
@@ -57,6 +57,7 @@ export function renderListField(host: HTMLElement, o: ListFieldOpts): void {
   input.placeholder = o.placeholder || '输入后点添加';
   if (o.inputTitle) input.title = o.inputTitle;
   const btn = document.createElement('button');
+  btn.className = 'act';
   btn.textContent = '添加';
   // 规则语法是自创 DSL（/正则/、title:/up:/part: 前缀、A+B 组合），此前只在 README 和
   // 正则测试器里有说明——写规则的人不会为了一行前缀去翻文档。摊在输入框旁边，默认折叠。
@@ -243,7 +244,7 @@ export function renderListField(host: HTMLElement, o: ListFieldOpts): void {
           if (off) chip.classList.add('off');
           const t = document.createElement('b');
           t.className = 'chip-toggle';
-          t.textContent = off ? '▶' : '⏸';
+          t.textContent = off ? '启用' : '停用';
           t.title = off ? '重新启用这条规则' : '暂时停用这条规则（保留在名单里，不参与匹配）';
           t.onclick = (ev) => {
             ev.stopPropagation();

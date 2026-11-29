@@ -95,5 +95,5 @@ export function recordBlock(reason: string, info: any, src?: string): void {
   sessionBlocked++;
   CONFIG.blockedCount++;
   notifyBatched();
-  log(() => `拦截🚫 ${reason} ${info && info.up ? info.up + ' · ' : ''}${(info && info.title) || '(无标题)'}`);
+  log(() => `拦截 ${reason} ${info && info.up ? info.up + ' · ' : ''}${(info && info.title) || '(无标题)'}`);
 }

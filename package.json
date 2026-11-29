@@ -1,6 +1,6 @@
 {
   "name": "bilihoyofairy",
-  "version": "0.0.8",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "B 站推荐流净化油猴脚本（biliHoyoFairy）",
@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
-    "lint": "eslint src tests"
+    "lint": "eslint src tests",
+    "check:no-emoji": "node scripts/check-no-emoji.mjs",
+    "check:version": "node scripts/check-version.mjs",
+    "version": "node scripts/version.mjs"
   },
   "license": "MIT",
   "devDependencies": {
@@ -19,6 +22,7 @@
     "esbuild": "^0.28.1",
     "eslint": "^10.5.0",
     "globals": "^17.6.0",
+    "happy-dom": "^20.0.10",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.61.1",
     "vitest": "^4.1.9"

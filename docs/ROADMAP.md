@@ -6,7 +6,7 @@
 
 ### 已实现
 
-- **bvid 级「不再显示这个视频」+ 卡片快捷按钮**（v0.0.7）：悬停浮层「拉黑」下方新增「🚫 不看这个」，复用 `block.bvids` 单条隐藏、带撤销、可在黑名单移除。参考 [aisensiy/my-bilibili-rcmd](https://github.com/aisensiy/my-bilibili-rcmd)。
+- **bvid 级「不再显示这个视频」+ 卡片快捷按钮**（v0.0.7）：悬停浮层「拉黑」下方新增「不看这个」，复用 `block.bvids` 单条隐藏、带撤销、可在黑名单移除。参考 [aisensiy/my-bilibili-rcmd](https://github.com/aisensiy/my-bilibili-rcmd)。
 
 ### 评估中（需更多信息 / 取舍）
 

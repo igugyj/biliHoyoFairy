@@ -1,6 +1,6 @@
 // 规则配置导入 / 导出。
 //
-// ⚠ 安全红线（见 docs/ARCHITECTURE.md §9）：导入的文件可能来自任何人。
+// 安全红线（见 docs/ARCHITECTURE.md）：导入的文件可能来自任何人。
 // 三道关卡缺一不可——迁移旧结构 → 按 DEFAULT_CONFIG 形状清洗 → 剔除不可移植键（尤其 subscriptions，
 // 否则一份「规则文件」就能悄悄给别人装上会自动联网拉取的订阅源）。
 import {
@@ -25,7 +25,7 @@ export const ioSection: PanelSection = {
     const io = document.createElement('div');
     io.className = 'sec';
     io.innerHTML = `<label>规则配置导入 / 导出（备份、分享给他人）</label>
-      <div class="toolbar"><button class="act" id="bfb-export">⬇ 导出为文件</button><button class="act ghost" id="bfb-import">⬆ 从文件导入</button><button class="act ghost" id="bfb-export-sub">📤 导出为订阅名单</button></div>
+      <div class="toolbar"><button class="act" id="bfb-export">导出为文件</button><button class="act ghost" id="bfb-import">从文件导入</button><button class="act ghost" id="bfb-export-sub">导出为订阅名单</button></div>
       <div class="hint">导出全部规则与开关（不含统计与个人偏好）；导入时规则取<b>并集</b>，开关以导入值为准。<br>「导出为订阅名单」生成订阅格式文件——传到公开 URL，别人填进「规则订阅」即可订阅并自动更新。</div>`;
     host.appendChild(io);
 

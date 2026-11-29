@@ -20,7 +20,7 @@ export const logSection: PanelSection = {
     const logSec = document.createElement('div');
     logSec.className = 'sec';
     logSec.innerHTML =
-      `<label>🔎 屏蔽记录（本次会话共 <span id="bfb-log-count">0</span> 条） <button class="act ghost" id="bfb-log-toggle" style="float:right">展开 / 收起</button></label>` +
+      `<label>屏蔽记录（本次会话共 <span id="bfb-log-count">0</span> 条） <button class="act ghost" id="bfb-log-toggle" style="float:right">展开 / 收起</button></label>` +
       `<div class="stat" id="bfb-log-tally">分类：暂无</div>` +
       `<div id="bfb-log-list" style="display:none;max-height:240px;overflow:auto;overscroll-behavior:contain;margin-top:6px;font-size:12px"></div>`;
     host.appendChild(logSec);
@@ -94,7 +94,7 @@ export const logSection: PanelSection = {
         if (b.up || b.uid) {
           const pass = document.createElement('button');
           pass.className = 'log-pass';
-          pass.textContent = '✅放行';
+          pass.textContent = '放行';
           pass.title = '误伤了？把该 UP 加入白名单（永不屏蔽）。DOM 隐藏的会立即恢复，网络拦截删除的刷新后恢复。';
           pass.onclick = () => {
             if (b.uid) addToList(CONFIG.allow.uids, b.uid);
@@ -116,7 +116,7 @@ export const logSection: PanelSection = {
         if (loc) {
           const del = document.createElement('button');
           del.className = 'log-pass';
-          del.textContent = '✂删规则';
+          del.textContent = '删规则';
           del.title = `这条是被规则「${loc.line}」拦下的。删掉它（刷新后此类视频恢复推荐）。`;
           del.onclick = () => {
             confirmModal(`删除规则「${loc.line}」？此后它不再屏蔽任何视频。`, { title: '删除规则', okText: '删除', danger: true }).then((ok) => {
@@ -142,14 +142,14 @@ export const logSection: PanelSection = {
           const hint = document.createElement('span');
           hint.className = 'log-src';
           hint.textContent = '订阅';
-          hint.title = '这条规则来自已启用的订阅，不在你自己的名单里。要停用它请到「工具 → 规则订阅」。';
+          hint.title = '这条规则来自已启用的订阅，不在你自己的名单里。要停用它请到「订阅与名单 → 规则订阅」。';
           row.appendChild(hint);
         }
         // 已写入账号黑名单 → 提供「撤销拉黑」；否则提供「拉黑」。
         if (b.src === 'BL' && isBlacklisted) {
           const undo = document.createElement('button');
           undo.className = 'log-undo';
-          undo.textContent = '↩撤销';
+          undo.textContent = '撤销';
           undo.title = '撤销拉黑：账号侧移出黑名单 + 本地恢复（刷新后该 UP 恢复推荐）';
           undo.onclick = () => {
             confirmModal(`撤销拉黑「${b.up || 'UID ' + b.uid}」？将移出账号黑名单，刷新后恢复推荐。`, { title: '撤销拉黑', okText: '撤销' }).then((ok) => {
@@ -163,7 +163,7 @@ export const logSection: PanelSection = {
         } else if (b.up || b.uid || b.bvid) {
           const blk = document.createElement('button');
           blk.className = 'log-blk';
-          blk.textContent = '⛔拉黑';
+          blk.textContent = '拉黑';
           blk.title = '拉黑该 UP（同步账号黑名单）';
           blk.onclick = () => {
             confirmModal(`确定拉黑「${b.up || 'UID ' + b.uid || b.bvid}」并写入账号黑名单？\n刷新后不再推荐、不可一键撤销（可在此处「撤销」恢复）。`, {

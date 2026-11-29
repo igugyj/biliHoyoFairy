@@ -40,7 +40,7 @@
     // 直接中止而不是只警告：审查模式下「格子没被隐藏」是**预期行为**，继续跑只会得出
     // 「这就是留洞的位置」这种错误结论——探针给错结论比不给结论更糟。
     console.warn(
-      '%c[空洞探针] ⛔ 审查模式开着（.bfb-review），本次不做判断。\n' +
+      '%c[空洞探针] 审查模式开着（.bfb-review），本次不做判断。\n' +
         '那个模式按设计就不隐藏卡片，继续跑会把「没隐藏」误报成留洞。\n' +
         '请到「基础 → 审查模式」关掉 → 刷新页面 → 加一条必然命中的关键词 → 滚两屏 → 重跑。',
       'color:#e74c3c;font-weight:bold'
@@ -77,8 +77,8 @@
     const cell = cellOf(c);
     const cs = getComputedStyle(cell);
     const hidden = cs.display === 'none';
-    console.log('   卡片:', desc(c), '| cellOf →', desc(cell), cell === c ? '⚠ 没找到容器，停在卡片本身' : '');
-    console.log('   格子是否已隐藏:', hidden ? '是 ✅' : '否 ⚠', '| 护栏判定 isUnsafeHideTarget:', unsafe(cell));
+    console.log('   卡片:', desc(c), '| cellOf ->', desc(cell), cell === c ? '警告：没找到容器，停在卡片本身' : '');
+    console.log('   格子是否已隐藏:', hidden ? '是' : '否', '| 护栏判定 isUnsafeHideTarget:', unsafe(cell));
     console.log('   格子尺寸:', Math.round(cell.getBoundingClientRect().width) + '×' + Math.round(cell.getBoundingClientRect().height));
     // A 现象（卡片没了、位置还空着）的决定性诊断：
     //   computed display 不是 none → 我们的内联隐藏被 !important 压过了（隐藏根本没生效）
@@ -91,12 +91,12 @@
       while (occ && depth < 5) {
         const or = occ.getBoundingClientRect();
         const onlyThis = occ.querySelectorAll(SEL).length <= 1;
-        if (or.height > 0 && onlyThis) { console.log('   ⚠ 占着位置的是祖先:', desc(occ), Math.round(or.width) + '×' + Math.round(or.height), '→ 该把它登记进 CELL_CONTAINERS'); break; }
+        if (or.height > 0 && onlyThis) { console.log('   占着位置的是祖先:', desc(occ), Math.round(or.width) + '×' + Math.round(or.height), '-> 该把它登记进 CELL_CONTAINERS'); break; }
         occ = occ.parentElement; depth++;
       }
-      if (!occ || depth >= 5) console.log('   ✅ 卡片已彻底移出布局，没有祖先在占位（空洞不在这一层）');
+      if (!occ || depth >= 5) console.log('   卡片已彻底移出布局，没有祖先在占位（空洞不在这一层）');
     } else {
-      console.log('   ⚠ 隐藏没生效：computed display 不是 none，多半是 B 站样式带了 !important 压过了内联');
+      console.log('   隐藏没生效：computed display 不是 none，多半是 B 站样式带了 !important 压过了内联');
     }
     if (!hidden) {
       holes.push(cell);

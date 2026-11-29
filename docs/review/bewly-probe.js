@@ -23,7 +23,7 @@
     const hit = r.querySelector('[data-bewly-bundled-styles], [data-layout-settings-menu], [data-layout-edit-target]');
     if (hit) { marks.push(cls(hit) || hit.tagName); if (!bewlyRoot) bewlyRoot = r; }
   }
-  console.log('%c[探针] BewlyCat:', P, bewlyRoot ? '✅ 检测到（标记: ' + marks.join(' / ') + '）' : '❌ 未检测到（下面测的就是原生 B 站）');
+  console.log('%c[探针] BewlyCat:', P, bewlyRoot ? '已检测到（标记: ' + marks.join(' / ') + '）' : '未检测到（下面测的就是原生 B 站）');
 
   // —— 卡片统计（精确选择器，不再模糊匹配）——
   const NATIVE = 'div.bili-video-card, div.video-page-card-small, li.bili-rank-list-video__item, div.video-card, li.rank-item, div.bili-dyn-list__item';

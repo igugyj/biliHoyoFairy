@@ -15,21 +15,21 @@ import { q } from '../ctx';
 import type { PanelSection } from '../ctx';
 
 export const nameListSection: PanelSection = {
-  tab: 'tools',
+  tab: 'lists',
   render(host, ctx) {
     const listSec = document.createElement('div');
     listSec.className = 'sec';
     listSec.innerHTML = `<label>名单批量处理（粘贴 / 文件 / URL）</label>
       <textarea id="bfb-list-input" class="bfb-listta" rows="4" placeholder="粘贴一批 UID 或 UP 名，空格、逗号、换行、分号均可分隔。&#10;纯数字识别为 UID，其余识别为 UP 名；也支持 uid:123、up:名字 前缀。"></textarea>
       <div class="toolbar" style="margin-top:6px">
-        <button class="act ghost" id="bfb-list-file">📁 从文件载入</button>
-        <button class="act ghost" id="bfb-list-url">🔗 从 URL 载入</button>
-        <button class="act ghost" id="bfb-list-account">⬇ 从账号黑名单导回</button>
+        <button class="act ghost" id="bfb-list-file">从文件载入</button>
+        <button class="act ghost" id="bfb-list-url">从 URL 载入</button>
+        <button class="act ghost" id="bfb-list-account">从账号黑名单导回</button>
       </div>
       <div class="toolbar" style="margin-top:6px">
         <button class="act" id="bfb-list-hide">仅屏蔽（本地）</button>
-        <button class="act ghost" id="bfb-list-block" style="color:#e74c3c">⛔ 拉黑（写账号黑名单）</button>
-        <button class="act ghost" id="bfb-list-stop" style="display:none;color:#e67e22">⏹ 停止</button>
+        <button class="act ghost danger-text" id="bfb-list-block">拉黑（写账号黑名单）</button>
+        <button class="act ghost warning-text" id="bfb-list-stop" style="display:none">停止</button>
       </div>
       <div class="hint">「仅屏蔽」只在本地隐藏；「拉黑」会写入账号黑名单，<b>不可一键撤销</b>。「从账号黑名单导回」把账号里已拉黑的人重新填进本地名单——账号那份才是权威。仅有名称无 UID 的条目降级为本地屏蔽。</div>
       <div id="bfb-list-status" class="stat" style="margin-top:6px;min-height:1.2em"></div>`;
@@ -99,23 +99,23 @@ export const nameListSection: PanelSection = {
           btn.disabled = false;
           // 拿不到 ≠ 你的黑名单是空的：混为一谈会让用户以为账号那边也没了。
           if (!r) {
-            listStatus.textContent = '❌ 读取失败：可能未登录、网络异常或触发了风控，稍后再试。你的账号黑名单本身不受影响。';
+            listStatus.textContent = '读取失败：可能未登录、网络异常或触发了风控，稍后再试。你的账号黑名单本身不受影响。';
             toast('读取账号黑名单失败（未登录 / 网络 / 风控）', 'error');
             return;
           }
           // 如实拆成三个数：合成一句话的话，「读到的比账号里少」这种最该被看见的情况就被抹掉了。
           const dup = r.fetched - r.added;
           listStatus.textContent =
-            `✅ 账号黑名单共 ${r.total} 人，本次读到 ${r.fetched} 条，本地新增 ${r.added} 条` +
+            `账号黑名单共 ${r.total} 人，本次读到 ${r.fetched} 条，本地新增 ${r.added} 条` +
             (dup > 0 ? `（${dup} 条本地已有）` : '') +
-            (r.truncated ? ' ⚠ 达到单次读取上限，可能未读完，请再点一次继续' : '');
+            (r.truncated ? ' 注意：达到单次读取上限，可能未读完，请再点一次继续' : '');
           toast(r.added ? `已从账号黑名单导回 ${r.added} 条` : '本地名单已与账号黑名单一致', r.truncated ? 'warn' : 'success');
           ctx.rerender();
         },
         (done, total, paused) => {
           // 风控退避时如实说，不然界面会「卡在某个数字不动」，看着像挂了
           listStatus.textContent = paused
-            ? `⚠ 触发风控，已暂停约 ${Math.ceil(riskGuard.remaining() / 1000)}s 后自动继续 · 已读 ${done}${total ? '/' + total : ''}`
+            ? `触发风控，已暂停约 ${Math.ceil(riskGuard.remaining() / 1000)}s 后自动继续 · 已读 ${done}${total ? '/' + total : ''}`
             : `读取中 ${done}${total ? '/' + total : ''}…`;
         }
       );
@@ -151,7 +151,7 @@ export const nameListSection: PanelSection = {
         const resetButtons = () => {
           stopBtn.style.display = 'none';
           stopBtn.disabled = false;
-          stopBtn.textContent = '⏹ 停止';
+          stopBtn.textContent = '停止';
           blockBtn.disabled = false;
         };
         const ctl = doBlacklistMany(
@@ -170,13 +170,13 @@ export const nameListSection: PanelSection = {
             const failBreak = Object.entries(byCode)
               .map(([c, n]) => `${REL_ERR[c] || (c === '网络错误' ? c : 'code ' + c)}×${n}`)
               .join('、');
-            const head = r.cancelled ? `⏹ 已停止（已处理 ${r.done}/${r.total}）：` : `✅ 完成（共 ${r.total}）：`;
+            const head = r.cancelled ? `已停止（已处理 ${r.done}/${r.total}）：` : `完成（共 ${r.total}）：`;
             listStatus.innerHTML =
               `${head}<b>新拉黑 ${r.added}</b>` +
               (r.already ? ` · 此前已在黑名单 ${r.already}` : '') +
-              (failUids.length ? ` · <b style="color:#e74c3c">失败 ${failUids.length}</b>（${escapeHtml(failBreak)}；已回填可重试）` : '') +
+              (failUids.length ? ` · <b class="danger-text">失败 ${failUids.length}</b>（${escapeHtml(failBreak)}；已回填可重试）` : '') +
               (nLocal ? ` · 另本地屏蔽 ${nLocal} 名称` : '') +
-              `<br><span style="color:#888">官方黑名单本次新增 = 新拉黑 ${r.added} 个（“已在黑名单”的不会再叠加；如仍对不上，多为风控/已满，开调试模式看控制台 code 明细）</span>`;
+              `<br><span class="muted-text">官方黑名单本次新增 = 新拉黑 ${r.added} 个（“已在黑名单”的不会再叠加；如仍对不上，多为风控/已满，开调试模式看控制台 code 明细）</span>`;
             const remain = r.cancelled ? uids.slice(r.done) : []; // 停止时把未处理的一并回填，便于续传
             const refill = failUids.concat(remain);
             listTa.value = refill.length ? refill.join('\n') : '';
@@ -185,7 +185,7 @@ export const nameListSection: PanelSection = {
           },
           (pg: BlockProgress) => {
             listStatus.textContent = pg.paused
-              ? `⚠ 触发风控，已暂停约 ${pg.wait}s 后自动继续 · 进度 ${pg.done}/${pg.total}（新拉黑 ${pg.added}，已在 ${pg.already}，失败 ${pg.fail}）`
+              ? `触发风控，已暂停约 ${pg.wait}s 后自动继续 · 进度 ${pg.done}/${pg.total}（新拉黑 ${pg.added}，已在 ${pg.already}，失败 ${pg.fail}）`
               : `拉黑中 ${pg.done}/${pg.total} · 新拉黑 ${pg.added}${pg.already ? `，已在 ${pg.already}` : ''}${pg.fail ? `，失败 ${pg.fail}` : ''}…`;
             ctx.refreshStats();
           }

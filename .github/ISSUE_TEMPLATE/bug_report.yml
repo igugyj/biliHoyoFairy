@@ -1,4 +1,4 @@
-name: 🐛 Bug 报告
+name: Bug 报告
 description: 反馈拦截失效、破版、误杀或脚本报错
 title: "[Bug] "
 labels: ["bug"]
@@ -47,7 +47,7 @@ body:
     id: version
     attributes:
       label: 脚本版本 @version
-      placeholder: "0.0.2"
+      placeholder: "0.1.0"
     validations:
       required: true
   - type: input

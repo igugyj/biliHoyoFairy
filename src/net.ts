@@ -231,7 +231,7 @@ export function installNetworkHooks(): void {
     XHR.prototype.open = function (this: any, method: string, url: string, async = true, user?: string | null, password?: string | null) {
       // eslint-disable-next-line @typescript-eslint/no-this-alias -- 下面 defineProperty 的 getter 有自己的 this，必须在这里捕获实例
       const self = this;
-      // ⚠ XHR 实例是可复用的（同一个对象可以连续 open 多次）。上一轮装的惰性 getter 与文本 memo
+      // 注意：XHR 实例是可复用的（同一个对象可以连续 open 多次）。上一轮装的惰性 getter 与文本 memo
       // 若不清理，第二次请求会读到第一次的过滤结果；第二次若是非 feed URL（不再进入下面的分支），
       // 残留的 getter 会把完全无关接口的响应替换成上一次的 JSON。故每次 open 先无条件复位。
       if (self.__bfbHooked) {

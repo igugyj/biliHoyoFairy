@@ -1,4 +1,4 @@
-// 规则列表增删的统一入口：去重 + 存盘 + 通知规则变更。经 events seam 通知以打断 dom ↔ rules 环。
+// 规则列表增删的统一入口：去重 + 存盘 + 通知规则变更。经 events seam 通知以打断 dom 与 rules 的循环。
 // 只有 addEntries / removeEntries 两个核心，单条版是薄包装——分成两套写过一次，
 // 结果是补了删除侧忘了添加侧。逐条调用意味着「全量存盘 + 重建匹配器 + 全页重扫」跑 N 遍。
 import { isRuleDisabled, saveConfig, setRuleDisabled } from './config';

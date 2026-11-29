@@ -10,15 +10,15 @@ import { q } from '../ctx';
 import type { PanelSection } from '../ctx';
 
 export const subscriptionsSection: PanelSection = {
-  tab: 'tools',
+  tab: 'lists',
   render(host) {
     const subSec = document.createElement('div');
     subSec.className = 'sec';
     subSec.innerHTML = `<label>规则订阅（从 URL 自动拉取并合并黑名单）</label>
       <div class="addrow"><input type="text" id="bfb-sub-url" placeholder="订阅 URL（JSON 或文本，如 GitHub raw）"></div>
-      <div class="addrow" style="margin-top:6px"><input type="text" id="bfb-sub-name" placeholder="备注名（可选）"><button id="bfb-sub-add">添加</button></div>
-      <div class="hint">订阅只并入<b>黑名单</b>的 7 个维度，不影响白名单与开关，按声明周期自动刷新。想自己维护一份，用「工具 → 导出为订阅名单」。</div>
-      <div class="toolbar" style="margin-top:8px"><button class="act ghost" id="bfb-sub-refresh">🔄 全部刷新</button></div>
+      <div class="addrow" style="margin-top:6px"><input type="text" id="bfb-sub-name" placeholder="备注名（可选）"><button class="act" id="bfb-sub-add">添加</button></div>
+      <div class="hint">订阅只并入<b>黑名单</b>的 7 个维度，不影响白名单与开关，按声明的周期自动刷新。想自己维护一份，用「工具 → 导出为订阅名单」。</div>
+      <div class="toolbar" style="margin-top:8px"><button class="act ghost" id="bfb-sub-refresh">全部刷新</button></div>
       <div id="bfb-sub-list" style="margin-top:8px"></div>`;
     host.appendChild(subSec);
 
@@ -43,7 +43,7 @@ export const subscriptionsSection: PanelSection = {
       const findSub = (url: string) => (CONFIG.subscriptions || []).find((s) => s.url === url);
       subs.forEach((sub) => {
         const e = store[sub.url] || {};
-        const status = e.ok ? `✅ ${e.count || 0} 条 · ${fmtSubTime(e.lastSync)}` : e.error ? `⚠ ${e.error}` : '未同步';
+        const status = e.ok ? `已同步 ${e.count || 0} 条 · ${fmtSubTime(e.lastSync)}` : e.error ? `错误：${e.error}` : '未同步';
         const row = document.createElement('div');
         row.className = 'bfb-sub-row';
         row.innerHTML = `

@@ -193,13 +193,13 @@ describe('matchComment：黑名单各维度', () => {
     CONFIG.comment.hideCallOnly = true;
     CONFIG.comment.hideEmojiOnly = true;
     expect(matchComment(cmt({ message: '@张三 @李四' }), false)).toBe('纯@评论');
-    expect(matchComment(cmt({ message: '😂😂😂' }), false)).toBe('纯表情评论');
+    expect(matchComment(cmt({ message: '\u{1F602}\u{1F602}\u{1F602}' }), false)).toBe('纯表情评论');
     expect(matchComment(cmt({ message: '[doge]' }), false)).toBe('纯表情评论'); // 表情占位被剥掉后为空
     expect(matchComment(cmt({ message: '@张三 说得对' }), false)).toBe(null);
   });
 
   it('全部开关默认关闭时，普通评论一条都不拦', () => {
-    expect(matchComment(cmt({ uname: '路人', message: '这个视频不错 😂' }), false)).toBe(null);
+    expect(matchComment(cmt({ uname: '路人', message: '这个视频不错 \u{1F602}' }), false)).toBe(null);
   });
 });
 

@@ -6,7 +6,7 @@
 // 依赖方向：index → sections → ctx。sections 之间互不 import，也不反向 import index，
 // 因此不会成环；需要「重渲整个面板」时调 ctx.rerender()。
 
-// 各分组 Tab 的容器元素（键与 PANEL_TABS 的 id 一致）。
+// 各分组的容器元素（键与 PANEL_GROUPS 的 id 一致）。
 export type PanelGroups = Record<string, HTMLElement>;
 
 export interface PanelCtx {
@@ -19,7 +19,7 @@ export interface PanelCtx {
 
 // 一个面板分区：声明它属于哪个 Tab，以及怎么把自己渲染进去。
 export interface PanelSection {
-  tab: string; // PANEL_TABS 的 id
+  tab: string; // PANEL_GROUPS 的 id
   render: (host: HTMLElement, ctx: PanelCtx) => void;
 }
 

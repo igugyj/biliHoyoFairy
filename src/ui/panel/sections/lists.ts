@@ -1,11 +1,11 @@
-// 纯「列表型字段」分区：黑名单、进阶标签、白名单。
+// 纯「列表型字段」分区：黑名单、联网标签、白名单。
 // 字段描述表即扩展点——新增一类列表过滤只要往对应数组加一行。
 import { renderFields } from '../../field';
 import type { FieldDef } from '../../field';
 import type { PanelSection } from '../ctx';
 
 const BLACK_FIELDS: FieldDef[] = [
-  { key: 'keywords', label: '🎯 关键词', placeholder: '如：原神 或 /震惊.*竟然/', hint: '匹配标题、UP 主名、分区任一即拦截（纯本地）。普通词为包含匹配，/.../ 为正则。可加前缀限定字段：title: / up: / part:。按视频标签拦截请用下方「视频标签」。' },
+  { key: 'keywords', label: '关键词', placeholder: '如：原神 或 /震惊.*竟然/', hint: '匹配标题、UP 主名、分区任一即拦截（纯本地）。普通词为包含匹配，/.../ 为正则。可加前缀限定字段：title: / up: / part:。按视频标签拦截请用下方「视频标签」。' },
   { kind: 'up', label: 'UP 主', hint: '输入 UP 名 或 UID（纯数字自动识别为 UID）；可一次粘贴多条，用逗号或换行分隔。' },
   { key: 'bvids', label: 'BV 号', placeholder: '如：BV1xx411c7XX', hint: '按视频 BV 号精确屏蔽单个视频。' },
   { key: 'partitions', label: '视频分区', placeholder: '如：资讯 或 /综艺|娱乐/', hint: '按视频分区（tname）屏蔽，网络拦截层判定最准。普通词为包含匹配，以 /.../ 包裹为正则。' },
@@ -24,13 +24,13 @@ const ALLOW_FIELDS: FieldDef[] = [
 ];
 
 export const blackListsSection: PanelSection = {
-  tab: 'black',
+  tab: 'filter',
   render: (host) => renderFields(host, BLACK_FIELDS),
 };
 
-// 进阶页的标签类字段：排在数值/开关分区之后（注册顺序即渲染顺序）。
+// 过滤页的标签类字段：排在数值/开关分区之后（注册顺序即渲染顺序）。
 export const apiListsSection: PanelSection = {
-  tab: 'api',
+  tab: 'filter',
   render: (host) => renderFields(host, API_CHIP_FIELDS),
 };
 

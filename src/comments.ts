@@ -48,7 +48,7 @@ export interface CommentHost extends HTMLElement {
 
 // Element → CommentHost 的收窄只发生在这两处（DOM 给我们的静态类型只到 Element/EventTarget）：
 //   hostOf：shadowRoot.host，标签名随后由调用方查表确认
-//   asCommentHost：标签名对得上就当评论宿主 —— 右键菜单等外部调用点用这个，不必自己拼断言
+//   asCommentHost：标签名对得上就当评论宿主 —— 外部调用点用这个，不必自己拼断言
 function hostOf(root: ShadowRoot): CommentHost {
   return root.host as CommentHost;
 }
@@ -77,7 +77,7 @@ function cmtCleanMsg(msg: unknown, isSub: boolean): string {
 }
 // 去表情后是否为空（纯表情/纯 @）
 // 这里就是要按**码点**逐个剔除表情的组成部分（ZWJ、肤色/变体选择符、keycap），
-// 组合出来的整串（如 👨‍👩‍👦）被拆成零件删掉正是想要的效果，故定点豁免该规则。
+// 组合出来的整串（如家庭表情）被拆成零件删掉正是想要的效果，故定点豁免该规则。
 // eslint-disable-next-line no-misleading-character-class
 const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{1F1E6}-\u{1F1FF}\u200d\u{20E3}]/gu;
 
@@ -176,7 +176,7 @@ function markComment(host: CommentHost, reason: string) {
   let mk = host.__bfbCmtMk;
   if (mk && mk.isConnected) {
     const t = mk.querySelector('.tx');
-    if (t) t.textContent = '🔍 审查模式 · 命中：' + reason + '（未隐藏，仅标记）';
+    if (t) t.textContent = '审查模式 · 命中：' + reason + '（未隐藏，仅标记）';
     return;
   }
   const parent = host.parentNode;
@@ -190,7 +190,7 @@ function markComment(host: CommentHost, reason: string) {
   const tx = document.createElement('span');
   tx.className = 'tx';
   tx.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-  tx.textContent = '🔍 审查模式 · 命中：' + reason + '（未隐藏，仅标记）';
+  tx.textContent = '审查模式 · 命中：' + reason + '（未隐藏，仅标记）';
   mk.appendChild(tx);
   parent.insertBefore(mk, host);
   host.__bfbCmtMk = mk;

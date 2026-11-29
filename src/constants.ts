@@ -2,7 +2,7 @@
 
 // 单一来源：直接读脚本头 @version，避免与常量双写漂移。
 export const VERSION: string =
-  (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.0.1';
+  (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.0';
 
 export const STORE_KEY = 'bfb_config_v2';
 // 存档解析失败时原始内容另存到这里等人工抢救。不带版本号——它本来就没有可信的结构版本。
@@ -23,7 +23,7 @@ export const SCHEMA_VERSION = 1;
 export const SUB_STORE_KEY = 'bfb_subs_v1';
 export const BLACKLIST_MANAGE_URL = 'https://account.bilibili.com/account/blacklist';
 // 仓库主页（面板标题栏 GitHub 图标跳这里）。与 meta.js 的 @namespace / @updateURL 同源。
-export const REPO_URL = 'https://github.com/gendu-amd/biliHoyoFairy';
+export const REPO_URL = 'https://github.com/igugyj/biliHoyoFairy';
 
 // DOM 标记属性（集中常量，避免散落硬编码改一处漏一处）。
 export const ATTR_API = 'data-bfb-api'; // 卡片已发起 API 评估

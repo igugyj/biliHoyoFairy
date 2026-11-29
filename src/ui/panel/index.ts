@@ -1,4 +1,4 @@
-// 设置面板：外壳（Tab 条 + 分组容器 + 打开/关闭/重渲）+ 分区注册表。
+// 设置面板：居中浮窗外壳（侧栏导航 + 内容区 + 打开/关闭/重渲）+ 分区注册表。
 //
 // 这里只负责「骨架」与「顺序」，每个分区的内容都在 ./sections/*。想加一个新分区，
 // 写一个 { tab, render(host, ctx) } 模块并加进下面的 SECTIONS 数组即可，不必再动这个文件的其它部分。
@@ -6,6 +6,7 @@ import { VERSION, REPO_URL } from '../../constants';
 import { escapeHtml } from '../../util';
 import { setStatsRefresh, runStatsRefresh, hasStatsRefresh, q } from './ctx';
 import type { PanelCtx, PanelGroups, PanelSection } from './ctx';
+import { ICON_CLOSE, ICON_GITHUB, ICON_SEARCH } from '../icons';
 import '../panel.styles';
 
 import { baseSection } from './sections/base';
@@ -23,15 +24,17 @@ import { resetSection } from './sections/reset';
 import { healthSection } from './sections/health';
 import { ruleHealthSection } from './sections/rule-health';
 import { logSection } from './sections/log';
+import { aboutSection } from './sections/about';
 
-// 顶部分组 Tab：把杂乱的长列表归类成「基础 / 黑名单 / 进阶 / 评论 / 白名单 / 工具」
-const PANEL_TABS: [id: string, label: string, tip: string][] = [
-  ['base', '⚙ 基础', '常规开关与卡片类型过滤'],
-  ['black', '🚫 黑名单', '按标题、UP 主、分区屏蔽，即时生效；以 /.../ 包裹表示正则（如 /震惊.*竟然/），否则为关键词包含匹配（不区分大小写）'],
-  ['api', '🛰 进阶', '按播放量、时长，以及标签、数据等维度精细过滤（标签类维度需开启下方「精确过滤」）'],
-  ['comment', '💬 评论', '过滤视频与动态评论区的引战、水军、营销及 AI 评论（基于评论数据隐藏，仅在含评论的页面生效，与视频规则相互独立）'],
-  ['allow', '⭐ 白名单', '命中白名单的内容永不隐藏，优先级最高'],
-  ['tools', '🧰 工具', '预置库、重置、屏蔽记录'],
+// 侧栏分组：数组顺序即导航顺序。tip 显示在顶栏副标题和搜索结果的分组标题下。
+const PANEL_GROUPS: [id: string, label: string, tip: string][] = [
+  ['base', '基础', '常规开关与卡片类型过滤'],
+  ['filter', '过滤', '视频黑名单、数值阈值与精确过滤'],
+  ['comment', '评论', '评论区过滤与评论名单'],
+  ['allow', '白名单', '命中白名单的内容永不隐藏，优先级最高'],
+  ['lists', '订阅与名单', '规则订阅、名单批量处理与批量拉黑'],
+  ['tools', '工具', '预置库、导入导出、备份、自检与屏蔽记录'],
+  ['about', '关于', '版本、仓库、数据与迁移说明'],
 ];
 
 // 分区注册表：**数组顺序即面板内的显示顺序**（按 tab 分流后依次 render）。
@@ -42,25 +45,29 @@ const SECTIONS: PanelSection[] = [
   apiListsSection,
   commentSection,
   allowListsSection,
+  subscriptionsSection,
+  nameListSection,
+  batchBlockSection,
   presetsSection,
   regexTesterSection,
   ioSection,
   backupsSection, // 紧跟导入导出：都是「配置的保存与找回」，放一块儿用户才想得起来它
-  nameListSection,
-  subscriptionsSection,
-  batchBlockSection,
   resetSection,
   healthSection,
   ruleHealthSection,
   logSection,
+  aboutSection,
 ];
 
-let activeTab = 'base'; // 记住当前激活的 Tab（重渲时保留）
+let activeGroup = 'base'; // 记住当前激活的分组（重渲时保留）
 let finderQuery = ''; // 设置搜索词（同上，重渲时保留）
 let lastFocus: HTMLElement | null = null; // 打开面板前的焦点，关闭时归还（键盘可达性）
 
 function panelEl(): HTMLElement | null {
   return document.getElementById('bfb-panel');
+}
+function backdropEl(): HTMLElement | null {
+  return document.getElementById('bfb-panel-backdrop');
 }
 function isPanelOpen(): boolean {
   const p = panelEl();
@@ -71,11 +78,17 @@ function isPanelOpen(): boolean {
 function buildPanel(): HTMLElement {
   const exist = panelEl();
   if (exist) return exist;
+  const back = document.createElement('div');
+  back.id = 'bfb-panel-backdrop';
+  back.addEventListener('click', closePanel);
+  document.body.appendChild(back);
+
   const p = document.createElement('div');
   p.id = 'bfb-panel';
   p.tabIndex = -1; // 可编程聚焦：打开时把焦点移入面板，便于键盘操作
   p.setAttribute('role', 'dialog');
-  p.setAttribute('aria-label', 'biliHoyoFairy 设置');
+  p.setAttribute('aria-modal', 'true');
+  p.setAttribute('aria-labelledby', 'bfb-panel-title');
   // 拦住面板输入框的键盘事件，别冒泡到 B 站全局「按键即搜索」快捷键
   ['keydown', 'keypress', 'keyup', 'input'].forEach((ev) => {
     p.addEventListener(ev, (e: Event) => {
@@ -100,112 +113,157 @@ function buildPanel(): HTMLElement {
 function renderPanel(p: HTMLElement) {
   p.innerHTML = '';
   setStatsRefresh(null); // 旧的刷新器指向已销毁的节点，log section 会在下面重新注册
-  const h2 = document.createElement('h2');
-  // 两行：名称占一行（右侧 ✕ 关闭），版号占一行，版号右侧紧跟 GitHub 图标（跳仓库）。
-  h2.innerHTML = `
-    <span class="ttl-row">
-      <span class="ttl-name">🛡 biliHoyoFairy · 抗击黑潮</span>
-      <span class="x" role="button" tabindex="0" aria-label="关闭设置面板">✕</span>
-    </span>
-    <span class="ttl-row sub">
-      <small>v${escapeHtml(VERSION)} ·</small>
-      <a class="gh" href="${REPO_URL}" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库">
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-      </a>
-    </span>`;
-  p.appendChild(h2);
-  const xBtn = q(h2, '.x');
-  xBtn.onclick = closePanel;
-  xBtn.onkeydown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      closePanel();
-    }
-  };
 
-  // —— Tab 条 + 各分组容器（一次性全部渲染，切 Tab 只切显隐，保证绑定与记录刷新始终有效）——
-  const tabBar = document.createElement('div');
-  tabBar.className = 'tabs';
-  p.appendChild(tabBar);
-  if (!PANEL_TABS.some(([id]) => id === activeTab)) activeTab = 'base';
+  const shell = document.createElement('div');
+  shell.className = 'bfb-shell';
+  const sidebar = document.createElement('aside');
+  sidebar.className = 'bfb-sidebar';
+  sidebar.innerHTML = `
+    <div class="bfb-brand">
+      <span class="bfb-mark" aria-hidden="true">B</span>
+      <span class="bfb-brand-text"><strong>biliHoyoFairy</strong><span>抗击黑潮 · v${escapeHtml(VERSION)}</span></span>
+    </div>
+    <nav class="bfb-nav" aria-label="设置分组"></nav>
+    <div class="bfb-sidebar-foot">
+      <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer" title="GitHub 仓库">${ICON_GITHUB}<span>GitHub 仓库</span></a>
+      <span>MIT License</span>
+    </div>`;
+
+  const main = document.createElement('section');
+  main.className = 'bfb-main';
+  main.innerHTML = `
+    <header class="bfb-topbar">
+      <div class="bfb-heading">
+        <h2 id="bfb-panel-title">设置</h2>
+        <p class="bfb-heading-tip"></p>
+      </div>
+      <label class="bfb-search">
+        ${ICON_SEARCH}
+        <input type="text" aria-label="搜索设置项" placeholder="搜索设置项">
+        <button type="button" class="bfb-search-clear" title="清除搜索" aria-label="清除搜索">×</button>
+        <span class="fst" aria-live="polite"></span>
+      </label>
+      <button type="button" class="bfb-close" aria-label="关闭设置面板">${ICON_CLOSE}</button>
+    </header>
+    <div class="bfb-content"></div>`;
+
+  shell.append(sidebar, main);
+  p.appendChild(shell);
+
+  const nav = q(sidebar, '.bfb-nav');
+  const content = q(main, '.bfb-content');
+  const titleEl = q(main, '#bfb-panel-title');
+  const tipEl = q(main, '.bfb-heading-tip');
+  const fInput = q<HTMLInputElement>(main, '.bfb-search input');
+  const fClear = q<HTMLButtonElement>(main, '.bfb-search-clear');
+  const fStat = q(main, '.fst');
+
+  if (!PANEL_GROUPS.some(([id]) => id === activeGroup)) activeGroup = 'base';
+
   const groups: PanelGroups = {};
-  PANEL_TABS.forEach(([id, label, tip]) => {
-    const tb = document.createElement('button');
-    tb.className = 'tab' + (id === activeTab ? ' active' : '');
-    tb.textContent = label;
-    tabBar.appendChild(tb);
-    const g = document.createElement('div');
-    g.className = 'bfb-group' + (id === activeTab ? ' active' : '');
-    const tipEl = document.createElement('div');
-    tipEl.className = 'grp-tip';
-    tipEl.textContent = tip;
-    g.appendChild(tipEl);
-    p.appendChild(g);
+  const navBtns: Record<string, HTMLButtonElement> = {};
+  PANEL_GROUPS.forEach(([id, label, tip]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bfb-nav-item';
+    btn.dataset.group = id;
+    btn.innerHTML = `<span>${escapeHtml(label)}</span><span class="nav-count"></span>`;
+    btn.title = tip;
+    nav.appendChild(btn);
+    navBtns[id] = btn;
+
+    const g = document.createElement('section');
+    g.className = 'bfb-group';
+    g.dataset.group = id;
+    const head = document.createElement('div');
+    head.className = 'grp-head';
+    head.innerHTML = `<h3>${escapeHtml(label)}</h3><p class="grp-tip">${escapeHtml(tip)}</p>`;
+    g.appendChild(head);
+    content.appendChild(g);
     groups[id] = g;
-    tb.onclick = () => {
-      activeTab = id;
-      tabBar.querySelectorAll('.tab').forEach((x) => x.classList.remove('active'));
-      tb.classList.add('active');
-      Object.values(groups).forEach((x) => x.classList.remove('active'));
-      g.classList.add('active');
-      p.scrollTop = 0;
+
+    btn.onclick = () => {
+      if (fInput.value.trim()) {
+        fInput.value = '';
+        finderQuery = '';
+      }
+      runFinder();
+      activateGroup(id);
     };
   });
 
+  const activateGroup = (id: string, scroll = true) => {
+    if (!groups[id]) return;
+    activeGroup = id;
+    Object.entries(groups).forEach(([gid, g]) => g.classList.toggle('active', gid === id));
+    Object.entries(navBtns).forEach(([gid, b]) => {
+      const on = gid === id;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    const meta = PANEL_GROUPS.find(([gid]) => gid === id)!;
+    titleEl.textContent = meta[1];
+    tipEl.textContent = meta[2];
+    content.classList.remove('searching');
+    if (scroll) content.scrollTop = 0;
+  };
+
   // 全局设置搜索：直接在已渲染的 DOM 上按文本过滤 .sec 块，不另建「设置项索引」——
   // 索引会与各分区的文案漂移（改了文案忘了改索引，搜不到还不报错），而 DOM 就是唯一真相。
-  const finder = document.createElement('div');
-  finder.className = 'bfb-finder';
-  const fInput = document.createElement('input');
-  fInput.type = 'text';
-  fInput.placeholder = '搜索设置项…';
-  const fClear = document.createElement('button');
-  fClear.textContent = '✕';
-  fClear.title = '清除';
-  const fStat = document.createElement('span');
-  fStat.className = 'fst';
-  finder.append(fInput, fClear, fStat);
-  p.insertBefore(finder, tabBar.nextSibling);
-
   let total = 0;
-  const applyFinder = () => {
+  const runFinder = () => {
     const kw = fInput.value.trim().toLowerCase();
-    // 搜索期间跨 Tab 展示：命中的设置项可能散在好几个 Tab，逐个切过去找违背了搜索的意义。
+    finderQuery = fInput.value;
+    total = 0;
+    if (!kw) {
+      fStat.textContent = '';
+      fClear.style.display = 'none';
+      content.classList.remove('searching');
+      Object.values(groups).forEach((g) => {
+        g.querySelectorAll<HTMLElement>(':scope > .sec').forEach((sec) => (sec.style.display = ''));
+        g.classList.toggle('active', g.dataset.group === activeGroup);
+      });
+      Object.values(navBtns).forEach((b) => {
+        b.classList.remove('has-hit');
+        q(b, '.nav-count').textContent = '';
+      });
+      const meta = PANEL_GROUPS.find(([gid]) => gid === activeGroup)!;
+      titleEl.textContent = meta[1];
+      tipEl.textContent = meta[2];
+      return;
+    }
+    content.classList.add('searching');
     Object.entries(groups).forEach(([id, g]) => {
       const secs = Array.from(g.querySelectorAll<HTMLElement>(':scope > .sec'));
       let shown = 0;
       for (const sec of secs) {
-        const hit = !kw || (sec.textContent || '').toLowerCase().includes(kw);
+        const hit = (sec.textContent || '').toLowerCase().includes(kw);
         sec.style.display = hit ? '' : 'none';
         if (hit) shown++;
       }
-      const tip = g.querySelector<HTMLElement>('.grp-tip');
-      if (tip) tip.style.display = kw ? 'none' : '';
-      g.classList.toggle('active', kw ? shown > 0 : id === activeTab);
       total += shown;
+      g.classList.toggle('active', shown > 0);
+      const b = navBtns[id];
+      b.classList.toggle('has-hit', shown > 0);
+      q(b, '.nav-count').textContent = shown ? String(shown) : '';
     });
+    fStat.textContent = total ? `${total} 项` : '无匹配';
+    fClear.style.display = '';
+    titleEl.textContent = '搜索结果';
+    tipEl.textContent = total ? `共 ${total} 项匹配` : '没有匹配的设置项';
+    content.scrollTop = 0;
   };
-  const runFinder = () => {
-    total = 0;
-    applyFinder();
-    const kw = fInput.value.trim();
-    fStat.textContent = kw ? (total ? `${total} 项` : '无匹配') : '';
-    fClear.style.display = kw ? '' : 'none'; // 空的时候不摆一个没用的 ✕
-    tabBar.style.display = kw ? 'none' : '';
-    p.scrollTop = 0;
-  };
-  fInput.value = finderQuery; // 重渲后保留搜索词（与 activeTab 同理）
+
+  fInput.value = finderQuery; // 重渲后保留搜索词（与 activeGroup 同理）
   fClear.style.display = finderQuery ? '' : 'none';
-  fInput.addEventListener('input', () => {
-    finderQuery = fInput.value;
-    runFinder();
-  });
+  fInput.addEventListener('input', runFinder);
   fClear.onclick = () => {
     fInput.value = '';
-    finderQuery = '';
     runFinder();
     fInput.focus();
   };
+  q(main, '.bfb-close').addEventListener('click', closePanel);
 
   const ctx: PanelCtx = {
     panel: p,
@@ -214,6 +272,8 @@ function renderPanel(p: HTMLElement) {
     rerender: () => {
       renderPanel(p);
       p.classList.add('open');
+      const b = backdropEl();
+      if (b) b.classList.add('open');
     },
     refreshStats: () => runStatsRefresh(),
     setStatsRefresh,
@@ -224,7 +284,8 @@ function renderPanel(p: HTMLElement) {
     if (!host) continue; // 分区声明了不存在的 tab：跳过而不是让整个面板渲染失败
     sec.render(host, ctx);
   }
-  if (finderQuery) runFinder(); // 分区渲染完才有得筛
+  if (finderQuery) runFinder();
+  else activateGroup(activeGroup, false);
 }
 
 export function openPanel(): void {
@@ -233,6 +294,8 @@ export function openPanel(): void {
   const p = buildPanel();
   renderPanel(p);
   p.classList.add('open');
+  const b = backdropEl();
+  if (b) b.classList.add('open');
   try {
     p.focus();
   } catch (e) {
@@ -242,6 +305,8 @@ export function openPanel(): void {
 function closePanel() {
   const p = panelEl();
   if (p) p.classList.remove('open');
+  const b = backdropEl();
+  if (b) b.classList.remove('open');
   if (lastFocus) {
     try {
       lastFocus.focus();

@@ -1,0 +1,81 @@
+{
+  "app": "biliHoyoFairy",
+  "version": "0.0.8",
+  "config": {
+    "schemaVersion": 1,
+    "enabled": true,
+    "reviewMode": false,
+    "rightClickBlock": true,
+    "cardHoverBtn": true,
+    "fuzzyMatch": true,
+    "tradNorm": false,
+    "blacklistCollab": false,
+    "block": {
+      "keywords": ["原神", "/震惊.*竟然/"],
+      "partitions": ["资讯"],
+      "upNames": ["营销号"],
+      "uids": ["123456"],
+      "bvids": ["BV1xx411c7XX"],
+      "minDuration": 0,
+      "maxDuration": 0,
+      "minViews": 0,
+      "maxViews": 100,
+      "minLikes": 0,
+      "maxLikes": 0,
+      "spamLikeRatio": 0,
+      "spamMinViews": 10,
+      "tags": ["鬼畜"],
+      "dualTags": ["原神+鸣潮"],
+      "upBio": ["商务合作"]
+    },
+    "allow": {
+      "keywords": ["喜欢的题材"],
+      "upNames": ["喜欢的UP"],
+      "uids": ["654321"]
+    },
+    "hideAd": true,
+    "hideLiveCard": false,
+    "hideHotSearch": false,
+    "badgeCompact": false,
+    "apiFilters": true,
+    "hideCharging": false,
+    "boostFeedLoad": false,
+    "comment": {
+      "enabled": true,
+      "keywords": ["引战"],
+      "userNames": ["示例用户"],
+      "userNameKeywords": ["营销"],
+      "minLevel": 0,
+      "hideNoFace": true,
+      "hideEmojiOnly": true,
+      "hideCallOnly": false,
+      "hideAd": true,
+      "hideCallBot": false,
+      "hideBot": true,
+      "allowUp": true,
+      "allowPin": true,
+      "allowMe": true,
+      "collapse": true
+    },
+    "debug": false,
+    "blockedCount": 12,
+    "uidNames": {
+      "123456": "示例UP"
+    },
+    "ruleStats": {
+      "关键词:原神": 3
+    },
+    "ruleStatsSince": 1700000000000,
+    "onboarded": true,
+    "disabled": {
+      "block.keywords": ["广告"]
+    },
+    "subscriptions": [
+      {
+        "url": "https://example.com/list.json",
+        "name": "示例订阅",
+        "enabled": true
+      }
+    ]
+  }
+}

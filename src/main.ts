@@ -20,7 +20,7 @@ import { isCommentTag } from './selectors';
 import { applyHotSearchStyle } from './hotsearch';
 import { scanAll, rescanAfterRuleChange } from './dom';
 import { startScanner } from './scanner';
-import { onContextMenu, onCardHover, hideHoverBtn, closeCtxMenu } from './ui/menu';
+import { onCardHover, hideHoverBtn } from './ui/menu';
 import { openPanel, refreshPanelIfOpen, refreshStatsIfOpen } from './ui/panel';
 /*
  * 架构（拦截优先 + DOM 兜底）：
@@ -48,7 +48,7 @@ import { openPanel, refreshPanelIfOpen, refreshStatsIfOpen } from './ui/panel';
     if (document.body) updateBadge();
     refreshStatsIfOpen();
   });
-  // 规则变更 seam：rules / subscriptions 发事件，这里落到 DOM 层的重建+重扫（打断 dom↔rules 环）。
+  // 规则变更 seam：rules / subscriptions 发事件，这里落到 DOM 层的重建+重扫（打断 dom 与 rules 的循环）。
   setRulesChangedHandler(() => rescanAfterRuleChange());
   // 配置层的告警口子（规则骤降等）：config 是底层模块，不能自己弹 toast。
   setConfigNotifier((msg) => {
@@ -63,7 +63,7 @@ import { openPanel, refreshPanelIfOpen, refreshStatsIfOpen } from './ui/panel';
     const ae = document.activeElement;
     const typing = !!(ae && ae.closest('#bfb-panel') && ae.matches('input, textarea, select'));
     if (!typing) refreshPanelIfOpen();
-    toast('⚙ 配置已在另一个标签页更新，本页已同步');
+    toast('配置已在另一个标签页更新，本页已同步');
   });
 
   /* ===================== 2. shadow 钩子（依赖 comments/shadow，故留在 bootstrap） ===================== */
@@ -104,7 +104,7 @@ import { openPanel, refreshPanelIfOpen, refreshStatsIfOpen } from './ui/panel';
     if (configRescue.corrupted) {
       logErr('配置存档损坏', `已回落到默认配置；原始内容存于 GM 存储键 ${configRescue.backupKey}，原文见下一行`);
       logErr('配置存档损坏（原始内容）', configRescue.raw);
-      toast('⚠ 配置存档损坏，设置已回到默认值。原内容已备份（详见控制台），请勿急着重设规则', 'error');
+      toast('配置存档损坏，设置已回到默认值。原内容已备份（详见控制台），请勿急着重设规则', 'error');
     }
     updateBadge();
     applyHotSearchStyle();
@@ -114,20 +114,8 @@ import { openPanel, refreshPanelIfOpen, refreshStatsIfOpen } from './ui/panel';
     // 订阅：用缓存先生效（buildMatchers 已并入），再按 expires 后台刷新（到期才拉，完成自动重扫）
     refreshSubscriptions(false);
     // 事件处理全部走错误边界，单次异常不致让监听器静默失效
-    document.addEventListener('contextmenu', safe('onContextMenu', onContextMenu), true);
     document.addEventListener('mouseover', safe('onCardHover', onCardHover), true);
     document.addEventListener('scroll', safe('hideHoverBtn', hideHoverBtn), true);
-    // 右键菜单的关闭时机。放这儿而不是 menu 模块里的顶层副作用——那种写法在拆文件时看不见，
-    // 上一轮拆 menu.ts 就把 click/scroll 两条漏搬了，菜单弹出后除非点菜单项否则不消失。
-    document.addEventListener('click', safe('closeCtxMenu', closeCtxMenu), true);
-    document.addEventListener('scroll', safe('closeCtxMenu', closeCtxMenu), true);
-    document.addEventListener(
-      'keydown',
-      safe('closeCtxMenu', (e: KeyboardEvent) => {
-        if (e.key === 'Escape') closeCtxMenu();
-      }),
-      true
-    );
 
     // 信息流的增量扫描由 ./scanner 负责，且早在 document-start 就已装好（首屏 SSR 的卡
     // 必须在解析出来的当帧判定，等到这里就已经画在屏幕上了）。此处不再另装观察器。
@@ -147,7 +135,7 @@ import { openPanel, refreshPanelIfOpen, refreshStatsIfOpen } from './ui/panel';
         .slice(0, 4)
         .map(([k, v]) => `${k}×${v}`)
         .join('、');
-      toast(`🛡 本次加载已拦截 ${sessionBlocked} 个：${top}（点右下角🛡看明细 / 放行）`);
+      toast(`本次加载已拦截 ${sessionBlocked} 个：${top}（点右下角角标看明细 / 放行）`);
     }, STARTUP_SUMMARY_MS);
 
     // 首次安装引导：装完只看到一个角标，用户未必知道该点它，更不知道有预置规则库。
@@ -155,7 +143,7 @@ import { openPanel, refreshPanelIfOpen, refreshStatsIfOpen } from './ui/panel';
     if (!CONFIG.onboarded) {
       CONFIG.onboarded = true;
       saveConfig();
-      toast('👋 已启用。点这里挑几组预置规则，一分钟配好', 'success', { label: '去挑选', onClick: openPanel }, 15000);
+      toast('已启用。点这里挑几组预置规则，一分钟配好', 'success', { label: '去挑选', onClick: openPanel }, 15000);
     }
 
     GM_registerMenuCommand('打开设置面板', openPanel);

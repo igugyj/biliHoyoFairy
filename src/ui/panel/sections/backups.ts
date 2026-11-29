@@ -12,7 +12,7 @@ import type { PanelSection } from '../ctx';
 // 说人话：「reason: shrink」对用户毫无信息量。
 const REASON_TEXT: Record<string, string> = {
   upgrade: '脚本升级前',
-  shrink: '⚠ 规则条数骤降前',
+  shrink: '规则条数骤降前',
   restore: '恢复操作前',
 };
 
@@ -21,7 +21,7 @@ export const backupsSection: PanelSection = {
   render(host, ctx) {
     const sec = document.createElement('div');
     sec.className = 'sec';
-    sec.innerHTML = `<label>🗂 配置备份（自动，最近 5 份）</label>
+    sec.innerHTML = `<label>配置备份（自动，最近 5 份）</label>
       <div class="hint">升级前、规则条数骤降前会自动存一份，供出岔子时回滚。本地兜底，<b>不能替代</b>「导出为文件」。</div>
       <div id="bfb-bk-list" style="margin-top:6px"></div>`;
     host.appendChild(sec);
@@ -51,7 +51,7 @@ export const backupsSection: PanelSection = {
 
         const btn = document.createElement('button');
         btn.className = 'log-undo';
-        btn.textContent = '↩恢复';
+        btn.textContent = '恢复';
         btn.title = '用这份备份覆盖当前配置（覆盖前会先把当前状态也备份一次）';
         btn.onclick = () => {
           confirmModal(

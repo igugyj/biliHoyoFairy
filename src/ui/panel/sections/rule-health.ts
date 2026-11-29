@@ -3,7 +3,7 @@
 // 用户的规则是一年年攒下来的，攒的过程没有反馈——加了就再也不知道它有没有用。
 // 于是两类问题会一直烂在名单里：一条过宽的两字词天天误伤，一条打错字的规则一次都没生效。
 // 本区把持久化的规则级命中数摊开：拦得最多的排前面（过宽的嫌疑），观察够久仍零命中的单列（写错的嫌疑），
-// 并就地给「✂删」——发现问题和修问题必须在同一个地方，否则用户看完还得去列表里翻。
+// 并就地给「删除」——发现问题和修问题必须在同一个地方，否则用户看完还得去列表里翻。
 import { CONFIG } from '../../../config';
 import { ruleHealth, pruneRuleStats, OBSERVE_DAYS } from '../../../rulehealth';
 import { removeFromList, restoreToList, toggleRuleDisabled } from '../../../rules';
@@ -23,7 +23,7 @@ export const ruleHealthSection: PanelSection = {
   render(host, ctx) {
     const sec = document.createElement('div');
     sec.className = 'sec';
-    sec.innerHTML = `<label>🩹 规则体检 <button class="act ghost" id="bfb-rh-refresh" style="float:right">刷新</button></label>
+    sec.innerHTML = `<label>规则体检 <button class="act ghost" id="bfb-rh-refresh" style="float:right">刷新</button></label>
       <div class="stat" id="bfb-rh-since"></div>
       <div class="stat" id="bfb-rh-hot" style="margin-top:4px"></div>
       <div id="bfb-rh-dead" style="margin-top:6px"></div>`;
@@ -55,13 +55,13 @@ export const ruleHealthSection: PanelSection = {
       if (h.disabled.length) {
         const n = document.createElement('div');
         n.className = 'hint';
-        n.textContent = `⏸ ${h.disabled.length} 条规则被你停用中（仍在名单里，不参与匹配）：${h.disabled.map((r) => r.line).join('、')}`;
+        n.textContent = `已停用 ${h.disabled.length} 条规则（仍在名单里，不参与匹配）：${h.disabled.map((r) => r.line).join('、')}`;
         deadEl.appendChild(n);
       }
       if (h.inactive.length) {
         const n = document.createElement('div');
         n.className = 'hint';
-        n.textContent = `ℹ ${h.inactive.length} 条标签 / 简介类规则当前不会生效（「精确过滤」未开启），不计入下面的统计。`;
+        n.textContent = `说明：${h.inactive.length} 条标签 / 简介类规则当前不会生效（「精确过滤」未开启），不计入下面的统计。`;
         deadEl.appendChild(n);
       }
       if (!h.ready) {
@@ -77,13 +77,13 @@ export const ruleHealthSection: PanelSection = {
         const n = document.createElement('div');
         n.className = 'hint';
         n.style.color = '#1b7a3d';
-        n.textContent = `✅ ${OBSERVE_DAYS} 天内每条规则都命中过，没有明显的死规则。`;
+        n.textContent = `正常：${OBSERVE_DAYS} 天内每条规则都命中过，没有明显的死规则。`;
         deadEl.appendChild(n);
         return;
       }
       const title = document.createElement('div');
       title.className = 'hint';
-      title.textContent = `⚠ ${h.dead.length} 条规则在这 ${h.days} 天里一次都没命中，可能是写错了、或对象已经不发这类内容了：`;
+      title.textContent = `警告：${h.dead.length} 条规则在这 ${h.days} 天里一次都没命中，可能是写错了、或对象已经不发这类内容了：`;
       deadEl.appendChild(title);
       const list = document.createElement('div');
       list.style.cssText = 'max-height:180px;overflow:auto;overscroll-behavior:contain;margin-top:4px;font-size:12px';
@@ -98,7 +98,7 @@ export const ruleHealthSection: PanelSection = {
         // 停用排在删除前面：更保守的选项放在更顺手的位置。
         const off = document.createElement('button');
         off.className = 'log-pass';
-        off.textContent = '⏸停用';
+        off.textContent = '停用';
         off.title = '暂时停用这条规则（保留在名单里，随时可在对应名单里重新启用）';
         off.onclick = () => {
           toggleRuleDisabled('block.' + r.field, r.line);
@@ -108,7 +108,7 @@ export const ruleHealthSection: PanelSection = {
         row.appendChild(off);
         const del = document.createElement('button');
         del.className = 'log-pass';
-        del.textContent = '✂删';
+        del.textContent = '删除';
         del.title = '从名单中删除这条规则';
         del.onclick = () => {
           confirmModal(`将从「${r.dim}」名单中删除这条规则：\n${r.line}`, {

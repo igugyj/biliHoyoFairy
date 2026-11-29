@@ -2,7 +2,7 @@
 reference/
 local/
 
-# 依赖与构建缓存（产物 biliHoyoFairy.user.js 仍随仓库提交）
+# 依赖与构建缓存
 node_modules/
 coverage/
 *.tsbuildinfo
@@ -14,5 +14,7 @@ Thumbs.db
 .vscode/
 .idea/
 
-biliHoyoFairy.user.js
-package-lock.json
+# 构建产物：只由 CI 生成，发布到 release 分支
+/dist/
+/biliHoyoFairy.user.js
+/main.js

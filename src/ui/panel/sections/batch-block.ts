@@ -12,12 +12,12 @@ import { q } from '../ctx';
 import type { PanelSection } from '../ctx';
 
 export const batchBlockSection: PanelSection = {
-  tab: 'tools',
+  tab: 'lists',
   render(host) {
     const batch = document.createElement('div');
     batch.className = 'sec';
     batch.innerHTML = `<label>批量拉黑</label>
-      <button class="act" id="bfb-batch-block" style="width:100%">⛔ 拉黑当前页所有已屏蔽的 UP</button>
+      <button class="act" id="bfb-batch-block" style="width:100%">拉黑当前页所有已屏蔽的 UP</button>
       <div class="hint">扫描本页所有被屏蔽的卡片并拉黑其 UP；无法获取 UID 的将通过 BV 号联网解析。此操作写入账号黑名单、不可一键撤销，执行前会二次确认。</div>`;
     host.appendChild(batch);
 
@@ -60,7 +60,7 @@ export const batchBlockSection: PanelSection = {
             refreshPanelIfOpen();
           },
           (pg: BlockProgress) => {
-            btn.textContent = pg.paused ? `⚠ 风控暂停 ${pg.wait}s · ${pg.done}/${pg.total}` : `拉黑中 ${pg.done}/${pg.total}…`;
+            btn.textContent = pg.paused ? `风控暂停 ${pg.wait}s · ${pg.done}/${pg.total}` : `拉黑中 ${pg.done}/${pg.total}…`;
           }
         );
       };

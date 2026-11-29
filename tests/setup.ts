@@ -9,7 +9,10 @@ g.GM_setValue = (k: string, v: string) => {
 g.GM_deleteValue = (k: string) => {
   delete store[k];
 };
-g.GM_info = { script: { version: '0.0.5' } };
+g.GM_info = { script: { version: '0.1.0' } };
+// 样式与菜单命令只在真实用户脚本环境里有意义；happy-dom 用例只需要它们存在且不抛。
+g.GM_addStyle = () => undefined;
+g.GM_registerMenuCommand = () => 1;
 // 让用例能把存储清空/预置成任意形态（存档损坏的分支只有这样才测得到）。
 g.__gmStore = store;
 g.__gmClear = () => Object.keys(store).forEach((k) => delete store[k]);

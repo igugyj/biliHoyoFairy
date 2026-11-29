@@ -100,7 +100,7 @@ export function healthReport(): string[] {
   // 用户开着一个不生效的开关，比脚本坏了更难自己发现——页面一切正常，只是设的东西没用。
   if (health.signedSkipped > 0) {
     w.push(
-      `有 ${health.signedSkipped} 个请求因携带 WBI 签名（w_rid）而放弃改写：签名覆盖全部查询参数，改动会被 B 站判为 -403 校验失败。目前唯一会改写请求的功能是「进阶 → 增大首页推荐每批加载数量」，它在这些已签名的接口上不会生效（不影响屏蔽本身），可以关掉。`
+      `有 ${health.signedSkipped} 个请求因携带 WBI 签名（w_rid）而放弃改写：签名覆盖全部查询参数，改动会被 B 站判为 -403 校验失败。目前唯一会改写请求的功能是「过滤 → 增大首页推荐每批加载数量」，它在这些已签名的接口上不会生效（不影响屏蔽本身），可以关掉。`
     );
   }
   if (pageType() !== '其他' && health.cardsSeen === 0) {
@@ -113,7 +113,7 @@ export function healthReport(): string[] {
 // 因为 health 不能反过来依赖 config（config 已经为了 timed 依赖了 health）。
 export function likesDataWarning(hasLikeRule: boolean): string | null {
   if (!hasLikeRule || health.feedItems === 0 || health.feedLikes > 0) return null;
-  return `已判定 ${health.feedItems} 条信息流数据，但**没有一条带点赞数**——B 站这些接口这次没返回该字段，所以「点赞数」与「营销号识别」在信息流上不会生效。要让它们真正生效，请打开「进阶 → 精确过滤」（会按需读取视频详情补齐点赞数）。`;
+  return `已判定 ${health.feedItems} 条信息流数据，但**没有一条带点赞数**——B 站这些接口这次没返回该字段，所以「点赞数」与「营销号识别」在信息流上不会生效。要让它们真正生效，请打开「过滤 → 精确过滤」（会按需读取视频详情补齐点赞数）。`;
 }
 
 // 中性说明（不是警告，不进控制台报警）：解释「为什么某些计数是 0」，免得用户误以为坏了。

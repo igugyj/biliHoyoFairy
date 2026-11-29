@@ -14,7 +14,7 @@ const GM_GLOBALS = {
 
 export default tseslint.config(
   // 构建产物与构建脚本不参与 lint。
-  { ignores: ['biliHoyoFairy.user.js', 'scripts/**', 'src/meta.js'] },
+  { ignores: ['dist/**', 'main.js', 'scripts/**', 'src/meta.js'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

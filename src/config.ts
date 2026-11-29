@@ -68,7 +68,6 @@ export interface AppConfig {
   schemaVersion: number;
   enabled: boolean;
   reviewMode: boolean;
-  rightClickBlock: boolean;
   cardHoverBtn: boolean;
   fuzzyMatch: boolean;
   // 简繁归一：匹配前把繁体归到简体，「原神/原神」互通（单向，见 match/t2s.ts）。
@@ -105,7 +104,6 @@ export const DEFAULT_CONFIG: AppConfig = {
   schemaVersion: SCHEMA_VERSION,
   enabled: true,
   reviewMode: false, // 审查模式：被拦视频不删/不隐，而是标记+就地放行，便于核对防误伤
-  rightClickBlock: true,
   cardHoverBtn: false, // 悬停卡片时显示快捷「拉黑」浮层按钮（独立浮层，不改 B 站卡片 DOM）
   fuzzyMatch: true, // 反绕过：普通关键词匹配前剔除分隔符（“原 神/原.神”也命中）；隐形字符始终剔除
   tradNorm: false, // 简繁归一（默认关：多数用户用不到，且要多建一张 2.8k 条的表）
@@ -133,7 +131,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   hideAd: false,
   hideLiveCard: false, // 屏蔽信息流里的直播推荐卡（首页/动态里链向 live.bilibili.com 的卡）
   hideHotSearch: false,
-  badgeCompact: false, // 默认详细：`已拦截 n（共N）`；开了才收成 `🛡 n`
+  badgeCompact: false, // 默认详细：`已拦截 n（共N）`；开了才收成单个计数
   apiFilters: false, // 精确过滤总开关（关闭时完全不联网）
   hideCharging: false, // 充电专属视频（API）
   boostFeedLoad: false, // 增大首页推荐每次请求的视频数（拦截层删项后仍保持信息流饱满）
@@ -469,7 +467,7 @@ function saveConfigInner(): void {
     const drop = before - after;
     if (before > 0 && (after === 0 || drop >= SHRINK_ALERT_MIN)) {
       pushBackup(JSON.stringify(stored), 'shrink', before);
-      notify(`⚠ 规则条数从 ${before} 降到 ${after}。若非你本人操作，可在「工具 → 🗂 配置备份」里恢复。`);
+      notify(`规则条数从 ${before} 降到 ${after}。若非你本人操作，可在「工具 → 配置备份」里恢复。`);
     }
   }
   deepMerge(CONFIG, merged);
@@ -578,7 +576,7 @@ export function exportSubscription(title: string): string {
       format: 1,
       meta: {
         title: title || '我的名单',
-        description: '由 biliHoyoFairy 导出。托管到公开 URL（GitHub raw / Gist raw）后，别人在「工具 → 规则订阅」填入即可。',
+        description: '由 biliHoyoFairy 导出。托管到公开 URL（GitHub raw / Gist raw）后，别人在「订阅与名单 → 规则订阅」填入即可。',
         version: new Date().toISOString().slice(0, 10),
         expires: '1d',
       },

@@ -20,7 +20,7 @@ function getOverlayRoot(): ShadowRoot {
   const root = host.attachShadow({ mode: 'open' });
   const st = document.createElement('style');
   st.textContent =
-    '.blk{position:fixed;pointer-events:auto;background:rgba(251,114,153,.95);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.28);font-family:system-ui,Arial;user-select:none;display:none}' +
+    '.blk{position:fixed;pointer-events:auto;background:rgba(251,114,153,.95);color:#1f2329;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.28);font-family:system-ui,Arial;user-select:none;display:none}' +
     '.blk:hover{background:#fb7299}' +
     '.hidev{position:fixed;pointer-events:auto;background:rgba(45,45,52,.92);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.28);font-family:system-ui,Arial;user-select:none;display:none}' +
     '.hidev:hover{background:#2d2d34}';
@@ -50,7 +50,7 @@ function ensureHoverBtns(): HoverBtns {
   const root = getOverlayRoot();
   const blk = document.createElement('div');
   blk.className = 'blk';
-  blk.textContent = '⛔ 拉黑';
+  blk.textContent = '拉黑';
   blk.title = '拉黑该 UP（同步账号黑名单）';
   blk.onclick = (e: MouseEvent) => {
     e.preventDefault();
@@ -74,7 +74,7 @@ function ensureHoverBtns(): HoverBtns {
   // 「不看这个」：只隐藏当前这条视频（加入 BV 屏蔽，刷新后仍隐藏，可撤销）。比拉黑整个 UP 更轻。
   const hidev = document.createElement('div');
   hidev.className = 'hidev';
-  hidev.textContent = '🚫 不看这个';
+  hidev.textContent = '不看这个';
   hidev.title = '不再显示这个视频（按 BV 号屏蔽，刷新后仍隐藏，可在黑名单撤销）';
   hidev.onclick = (e: MouseEvent) => {
     e.preventDefault();

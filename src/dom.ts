@@ -43,7 +43,7 @@ function markCard(card: HTMLElement, reason: string, info: CardInfo) {
   tag.appendChild(rs);
   if (info.up || info.uid || info.bvid) {
     const pass = document.createElement('button');
-    pass.textContent = '✅放行';
+    pass.textContent = '放行';
     pass.title = '误伤了？把该 UP 加白名单，永不再拦';
     pass.onclick = (e: MouseEvent) => {
       e.preventDefault();
@@ -147,7 +147,7 @@ const processCard = safe('processCard', function (card: HTMLElement) {
   cacheCardInfo(card, info);
   const hit = matchRule(info);
   // 惰性：这行每张卡都会走一次，debug 关时不该付拼串的代价
-  if (!hit) log(() => `放行✅ | 标题:${info.title || '(无)'} | UP:${info.up || '(无)'} | 标签:${info.partition || '(无)'}`);
+  if (!hit) log(() => `放行 | 标题:${info.title || '(无)'} | UP:${info.up || '(无)'} | 标签:${info.partition || '(无)'}`);
   if (hit) {
     blockVideo(card, hit, info);
     return;
