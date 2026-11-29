@@ -10,7 +10,7 @@ export const banner = `// ==UserScript==
 // @version      ${version}
 // @description  B站(bilibili/哔哩哔哩)推荐流净化与屏蔽脚本：屏蔽黑流量、引战视频、商业广告与不想看的 UP 主。支持按 标签/UP主/UID/关键词(可正则)/分区/时长/播放量/BV 精准过滤；覆盖首页/热门/排行榜/搜索/播放页/动态/评论区；白名单优先防误伤；内置预置关键词库与规则订阅。
 // @description:en  Clean up & block the bilibili recommendation feed: hide clickbait, flame-bait, ads and unwanted UP owners. Filter by tag/UP/UID/keyword(regex)/category/duration/views/BV across home, popular, ranking, search, video, dynamic pages and comments; whitelist priority; preset keyword library and rule subscriptions.
-// @author       igugyj
+// @author       gendu-amd,igugyj
 // @match        https://www.bilibili.com/*
 // @match        https://search.bilibili.com/*
 // @match        https://t.bilibili.com/*
@@ -18,6 +18,7 @@ export const banner = `// ==UserScript==
 // @downloadURL  https://raw.githubusercontent.com/igugyj/biliHoyoFairy/release/main.js
 // @homepageURL  https://github.com/igugyj/biliHoyoFairy
 // @supportURL   https://github.com/igugyj/biliHoyoFairy/issues
+// @icon         https://www.bilibili.com/favicon.ico
 // @connect      api.bilibili.com
 // @connect      raw.githubusercontent.com
 // @connect      cdn.jsdelivr.net
