@@ -3,7 +3,7 @@
 // @name:zh-CN   B站(bilibili)推荐流净化·屏蔽拉黑去广告 — biliHoyoFairy 抗击黑潮
 // @name:en      biliHoyoFairy — bilibili Feed Cleaner, Blocker & Account Blacklist
 // @namespace    https://github.com/igugyj/biliHoyoFairy
-// @version      0.1.1
+// @version      0.2.0
 // @description  B站(bilibili/哔哩哔哩)推荐流净化与屏蔽脚本：屏蔽黑流量、引战视频、商业广告与不想看的 UP 主。支持按 标签/UP主/UID/关键词(可正则)/分区/时长/播放量/BV 精准过滤；覆盖首页/热门/排行榜/搜索/播放页/动态/评论区；白名单优先防误伤；内置预置关键词库与规则订阅。
 // @description:en  Clean up & block the bilibili recommendation feed: hide clickbait, flame-bait, ads and unwanted UP owners. Filter by tag/UP/UID/keyword(regex)/category/duration/views/BV across home, popular, ranking, search, video, dynamic pages and comments; whitelist priority; preset keyword library and rule subscriptions.
 // @author       gendu-amd,igugyj
@@ -393,6 +393,7 @@
       partitions: [],
       // 视频分区(tname)黑名单；普通词=包含，/.../ =正则（网络拦截层最准）
       upNames: [],
+      // UP 名黑名单；普通名=精确（忽略大小写），/.../ =正则
       uids: [],
       bvids: [],
       minDuration: 0,
@@ -414,6 +415,7 @@
       // UP 简介关键词黑名单（支持 /正则/）
     },
     allow: { keywords: [], upNames: [], uids: [] },
+    // upNames：普通名=精确，/.../ =正则
     hideAd: false,
     hideLiveCard: false,
     // 屏蔽信息流里的直播推荐卡（首页/动态里链向 live.bilibili.com 的卡）
@@ -1055,6 +1057,10 @@
     if (!Array.isArray(lines)) return [];
     return lines.filter((x) => typeof x === "string");
   }
+  function regexRuleParts(line) {
+    const m = line.match(/^\/(.*)\/([a-z]*)$/);
+    return m ? { body: m[1], flags: m[2] || "" } : null;
+  }
   function compileLines(lines) {
     const plainParts = [];
     const plainSrc = [];
@@ -1064,12 +1070,12 @@
     for (const raw of ruleLines(lines)) {
       const line = raw.trim();
       if (!line) continue;
-      const m = line.match(/^\/(.*)\/([a-z]*)$/);
+      const m = regexRuleParts(line);
       if (m) {
-        if (regexRejectReason(m[1])) continue;
+        if (regexRejectReason(m.body)) continue;
         try {
-          const flags = (m[2] || "i").replace(/[gy]/g, "");
-          regexes.push(new RegExp(m[1], flags.includes("i") ? flags : flags + "i"));
+          const flags = (m.flags || "i").replace(/[gy]/g, "");
+          regexes.push(new RegExp(m.body, flags.includes("i") ? flags : flags + "i"));
           regexSrc.push(line);
         } catch (e) {
         }
@@ -1090,6 +1096,28 @@
       }
     }
     return { plain, regexes, empty: !plain && !regexes.length, plainSrc, plainNorm, regexSrc };
+  }
+  function compileExactOrRegex(lines) {
+    const exact = /* @__PURE__ */ new Map();
+    const regexLines = [];
+    for (const raw of ruleLines(lines)) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (regexRuleParts(line)) regexLines.push(line);
+      else exact.set(lc(line), line);
+    }
+    const re = compileLines(regexLines);
+    return { exact, re, empty: exact.size === 0 && re.empty };
+  }
+  function exactOrRegexHit(text, matcher) {
+    if (!text || !matcher) return false;
+    return matcher.exact.has(lc(text)) || textHit(text, matcher.re);
+  }
+  function whichExactOrRegex(text, matcher) {
+    if (!text || !matcher) return null;
+    const hit = matcher.exact.get(lc(text));
+    if (hit !== void 0) return hit;
+    return whichHit(text, matcher.re);
   }
   function textHit(text, matcher) {
     if (!text || !matcher) return false;
@@ -1239,9 +1267,9 @@
       upBio,
       blockUidSet,
       blockBvidSet: new Set(u("bvids")),
-      blockUpNameMap: new Map(ruleLines(u("upNames")).map((x) => [lc(x), x.trim()]).filter(([k]) => k)),
+      upNames: compileExactOrRegex(u("upNames")),
       allowUidSet,
-      allowUpNameSet: lcSet(activeLines("allow.upNames", CONFIG.allow.upNames)),
+      allowUpNames: compileExactOrRegex(activeLines("allow.upNames", CONFIG.allow.upNames)),
       // 评论区维度（独立编译）
       cmtKw: compileLines(activeLines("comment.keywords", CONFIG.comment.keywords)),
       cmtUserKw: compileLines(activeLines("comment.userNameKeywords", CONFIG.comment.userNameKeywords)),
@@ -1264,7 +1292,7 @@
     if (kwHit(M.allowKw, "title", info.title)) return true;
     if (info.up && kwHit(M.allowKw, "up", info.up)) return true;
     if (info.partition && kwHit(M.allowKw, "part", info.partition)) return true;
-    if (info.up && M.allowUpNameSet.has(lc(info.up))) return true;
+    if (info.up && exactOrRegexHit(info.up, M.allowUpNames)) return true;
     if (info.uid && M.allowUidSet.has(info.uid)) return true;
     return false;
   }
@@ -1313,7 +1341,12 @@
       }
     },
     { match: (i) => i.partition && textHit(i.partition, M.blockPartition) ? "分区:" + (whichHit(i.partition, M.blockPartition) || i.partition) : null },
-    { match: (i) => i.up && M.blockUpNameMap.has(lc(i.up)) ? "UP主:" + M.blockUpNameMap.get(lc(i.up)) : null },
+    {
+      match: (i) => {
+        const rule = whichExactOrRegex(i.up, M.upNames);
+        return rule ? "UP主:" + rule : null;
+      }
+    },
     { match: (i) => i.uid && M.blockUidSet.has(i.uid) ? "UID:" + i.uid : null },
     { match: (i) => i.bvid && M.blockBvidSet.has(i.bvid) ? "BV:" + i.bvid : null },
     {
@@ -3685,7 +3718,7 @@
   }
 
   // src/ui/field/list.ts
-  var SYNTAX_CHEATSHEET = "<b>规则语法速查</b><br>· <code>原神</code> —— 普通词，<b>包含</b>即命中，忽略大小写与全角半角<br>· <code>/震惊.*竟然/</code> —— 以 <code>/</code> 包裹为<b>正则</b>，可加 <code>/…/i</code> 等标志<br>· <code>title:原神</code> / <code>up:营销号</code> / <code>part:资讯</code> —— 只匹配 标题 / UP 名 / 分区（不写前缀 = 三者都匹配）<br>· <code>原神 鸣潮</code> —— 仅「组合标签」字段：<b>同时</b>含这一组全部标签才屏蔽<br>· 一次可粘贴多条，用<b>换行</b>或<b>逗号</b>分隔；以 <code>/</code> 开头的行整行保留，不会被逗号拆断<br>· 拿不准就用「工具 → 正则测试器」先试，它会告诉你会不会被引擎拒收";
+  var SYNTAX_CHEATSHEET = "<b>规则语法速查</b><br>· <code>原神</code> —— 普通词，<b>包含</b>即命中，忽略大小写与全角半角<br>· <code>/震惊.*竟然/</code> —— 以 <code>/</code> 包裹为<b>正则</b>，可加 <code>/…/i</code> 等标志<br>· <code>title:原神</code> / <code>up:营销号</code> / <code>part:资讯</code> —— 只匹配 标题 / UP 名 / 分区（不写前缀 = 三者都匹配）<br>· UP 主名单：普通名为<b>精确</b>匹配，<code>/…/</code> 为正则<br>· <code>原神 鸣潮</code> —— 仅「组合标签」字段：<b>同时</b>含这一组全部标签才屏蔽<br>· 一次可粘贴多条，用<b>换行</b>或<b>逗号</b>分隔；以 <code>/</code> 开头的行整行保留，不会被逗号拆断<br>· 拿不准就用「工具 → 正则测试器」先试，它会告诉你会不会被引擎拒收";
   var collapseState = {};
   function renderListField(host, o) {
     const model = o.model;
@@ -3977,8 +4010,8 @@
         renderListField(host, {
           label: f.label,
           hint: f.hint,
-          placeholder: "输入 UP 名 或 UID（纯数字自动识别）",
-          inputTitle: "可一次粘贴多条，用逗号或换行分隔；纯数字按 UID，其余按 UP 名",
+          placeholder: "输入 UP 名、UID，或 /正则/（纯数字自动识别）",
+          inputTitle: "可一次粘贴多条，用逗号或换行分隔；纯数字按 UID，其余按 UP 名；/.../ 为正则",
           model: upModel(CONFIG.block.upNames, CONFIG.block.uids, "block.upNames", "block.uids")
         });
         return;
@@ -4050,7 +4083,7 @@
   // src/ui/panel/sections/lists.ts
   var BLACK_FIELDS = [
     { key: "keywords", label: "关键词", placeholder: "如：原神 或 /震惊.*竟然/", hint: "匹配标题、UP 主名、分区任一即拦截（纯本地）。普通词为包含匹配，/.../ 为正则。可加前缀限定字段：title: / up: / part:。按视频标签拦截请用下方「视频标签」。" },
-    { kind: "up", label: "UP 主", hint: "输入 UP 名 或 UID（纯数字自动识别为 UID）；可一次粘贴多条，用逗号或换行分隔。" },
+    { kind: "up", label: "UP 主", hint: "输入 UP 名、UID（纯数字自动识别为 UID），或 /正则/。普通名为精确匹配，/.../ 为正则。可一次粘贴多条，用逗号或换行分隔。" },
     { key: "bvids", label: "BV 号", placeholder: "如：BV1xx411c7XX", hint: "按视频 BV 号精确屏蔽单个视频。" },
     { key: "partitions", label: "视频分区", placeholder: "如：资讯 或 /综艺|娱乐/", hint: "按视频分区（tname）屏蔽，网络拦截层判定最准。普通词为包含匹配，以 /.../ 包裹为正则。" }
   ];
@@ -4061,7 +4094,7 @@
   ];
   var ALLOW_FIELDS = [
     { scope: "allow", key: "keywords", label: "关键词", placeholder: "喜欢的题材", hint: "命中即永不隐藏（优先级最高）。作用于视频标题与 UP 主名；普通词为包含匹配，/.../ 为正则。" },
-    { scope: "allow", key: "upNames", label: "UP 主名", placeholder: "喜欢的 UP 主名", hint: "该 UP 的视频永不隐藏（按名称精确匹配）。" },
+    { scope: "allow", key: "upNames", label: "UP 主名", placeholder: "喜欢的 UP 主名，或 /正则/", hint: "该 UP 的视频永不隐藏（普通名精确匹配，/.../ 为正则）。" },
     { scope: "allow", key: "uids", label: "UID", placeholder: "喜欢的 UP 的 UID（纯数字）", hint: "该 UP 的视频永不隐藏（按 UID 精确匹配，最可靠）。" }
   ];
   var blackListsSection = {
@@ -4491,7 +4524,7 @@
         uids.push(u);
       }
     };
-    String(raw || "").split(/[\s,，;；、]+/).forEach((tok) => {
+    const addToken = (tok) => {
       const t = (tok || "").trim();
       if (!t || t[0] === "!" || t[0] === "#") return;
       let m;
@@ -4501,7 +4534,21 @@
         if (nm) names.push(nm);
       } else if (/^\d{3,}$/.test(t)) addUid(t);
       else names.push(t);
-    });
+    };
+    for (const ln of String(raw || "").split(/\r?\n/)) {
+      const line = ln.trim();
+      if (!line) continue;
+      if (regexRuleParts(line)) {
+        names.push(line);
+        continue;
+      }
+      const up = line.match(/^up:\s*(.+)$/i);
+      if (up && regexRuleParts(up[1].trim())) {
+        names.push(up[1].trim());
+        continue;
+      }
+      line.split(/[\s,，;；、]+/).forEach(addToken);
+    }
     return { uids, names };
   }
 
@@ -4512,7 +4559,7 @@
       const listSec = document.createElement("div");
       listSec.className = "sec";
       listSec.innerHTML = `<label>名单批量处理（粘贴 / 文件 / URL）</label>
-      <textarea id="bfb-list-input" class="bfb-listta" rows="4" placeholder="粘贴一批 UID 或 UP 名，空格、逗号、换行、分号均可分隔。&#10;纯数字识别为 UID，其余识别为 UP 名；也支持 uid:123、up:名字 前缀。"></textarea>
+      <textarea id="bfb-list-input" class="bfb-listta" rows="4" placeholder="粘贴一批 UID 或 UP 名，空格、逗号、换行、分号均可分隔。&#10;纯数字识别为 UID，其余识别为 UP 名；也支持 uid:123、up:名字 前缀。&#10;以 / 开头的整行按正则保留（如 /^某.*号$/）。"></textarea>
       <div class="toolbar" style="margin-top:6px">
         <button class="act ghost" id="bfb-list-file">从文件载入</button>
         <button class="act ghost" id="bfb-list-url">从 URL 载入</button>
