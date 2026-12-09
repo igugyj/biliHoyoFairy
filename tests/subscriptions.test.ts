@@ -76,6 +76,10 @@ describe('parseSubscription：uBlock 风格纯文本', () => {
     expect(rules.bvids).toEqual(['BV1abc']);
     expect(rules.keywords).toEqual(['原神', '鸣潮']); // 行内注释剥离 + 去重
   });
+  it('up: 前缀可携带 /正则/', () => {
+    const { rules } = parseSubscription(['up:/^某.*号$/', 'up: 普通名'].join('\n'));
+    expect(rules.upNames).toEqual(['/^某.*号$/', '普通名']);
+  });
   it('空内容抛错', () => {
     expect(() => parseSubscription('   ')).toThrow();
   });

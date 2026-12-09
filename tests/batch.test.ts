@@ -18,6 +18,11 @@ describe('parseNameList：名单批量解析', () => {
     expect(r.uids).toEqual(['123']);
     expect(r.names).toEqual(['某营销号', '第二个']);
   });
+  it('/正则/ 整行保留，不被空格或逗号拆断', () => {
+    const r = parseNameList('/^某 某,号$/i\nup:/官方/');
+    expect(r.uids).toEqual([]);
+    expect(r.names).toEqual(['/^某 某,号$/i', '/官方/']);
+  });
   it('UID 去重，名称不去重', () => {
     const r = parseNameList('123456 123456 原神 原神');
     expect(r.uids).toEqual(['123456']);

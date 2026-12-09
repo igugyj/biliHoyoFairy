@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   compileLines,
+  compileExactOrRegex,
   compileScopedKeywords,
+  exactOrRegexHit,
+  whichExactOrRegex,
   configureFuzzy,
   configureTradNorm,
   toSimplified,
@@ -111,6 +114,19 @@ describe('compileLines + textHit', () => {
     configureFuzzy(() => true);
     const m = compileLines(['原神']);
     expect(textHit('原 神 启 动', m)).toBe(true);
+  });
+});
+
+describe('compileExactOrRegex：普通行精确、/正则/ 行按正则', () => {
+  it('普通行只做精确匹配，不做包含匹配', () => {
+    const m = compileExactOrRegex(['营销号']);
+    expect(exactOrRegexHit('营销号', m)).toBe(true);
+    expect(exactOrRegexHit('某营销号', m)).toBe(false);
+  });
+  it('正则行按正则匹配，并能解释回原行', () => {
+    const m = compileExactOrRegex(['/^某.*号$/']);
+    expect(exactOrRegexHit('某营销号', m)).toBe(true);
+    expect(whichExactOrRegex('某营销号', m)).toBe('/^某.*号$/');
   });
 });
 

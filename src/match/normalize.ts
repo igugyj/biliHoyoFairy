@@ -116,6 +116,13 @@ export function ruleLines(lines: unknown): string[] {
   return lines.filter((x): x is string => typeof x === 'string');
 }
 
+// 规则行是否为 /.../flags 形式。compileLines 与 compileExactOrRegex 共用这一处识别，
+// 否则两处对「什么算正则」的判断一旦漂移，同一行会在一处被当正则、在另一处被当普通词。
+export function regexRuleParts(line: string): { body: string; flags: string } | null {
+  const m = line.match(/^\/(.*)\/([a-z]*)$/);
+  return m ? { body: m[1], flags: m[2] || '' } : null;
+}
+
 // 把一组规则行编译成匹配器：普通词 → 归一/转义后合并成单条正则（性能更好）；
 // /.../ 行 → 各自独立编译（保留其原有 flags，如 m/s/g 语义不被合并破坏）。
 export function compileLines(lines: readonly string[] | null | undefined): Matcher {
@@ -127,14 +134,14 @@ export function compileLines(lines: readonly string[] | null | undefined): Match
   for (const raw of ruleLines(lines)) {
     const line = raw.trim();
     if (!line) continue;
-    const m = line.match(/^\/(.*)\/([a-z]*)$/);
+    const m = regexRuleParts(line);
     if (m) {
       // ReDoS 防护：过长 或 含灾难性回溯形态的 /正则/（多来自订阅/导入的不可信来源）直接忽略。
-      if (regexRejectReason(m[1])) continue;
+      if (regexRejectReason(m.body)) continue;
       try {
         // 剥除 g/y：编译出的 RegExp 会跨多张卡复用 .test()，全局/粘性标志会让 lastIndex 粘连导致间歇漏判。
-        const flags = (m[2] || 'i').replace(/[gy]/g, '');
-        regexes.push(new RegExp(m[1], flags.includes('i') ? flags : flags + 'i'));
+        const flags = (m.flags || 'i').replace(/[gy]/g, '');
+        regexes.push(new RegExp(m.body, flags.includes('i') ? flags : flags + 'i'));
         regexSrc.push(line);
       } catch (e) {
         /* 非法正则：忽略该行 */
@@ -157,6 +164,40 @@ export function compileLines(lines: readonly string[] | null | undefined): Match
     }
   }
   return { plain, regexes, empty: !plain && !regexes.length, plainSrc, plainNorm, regexSrc };
+}
+
+// 「普通行精确、/正则/ 行按正则」的名单。UP 主名就走这套：历史语义是精确匹配，
+// 不能像关键词那样把普通词改成包含匹配，否则一条「营销号」会突然命中「某营销号」。
+export interface ExactOrRegex {
+  exact: Map<string, string>; // lc(原行) -> 原行；保留原行是为了命中后能报出用户写的那一条
+  re: Matcher; // 只含 /正则/ 行，复用 compileLines 的 ReDoS 防护与 flags 处理
+  empty: boolean;
+}
+
+export function compileExactOrRegex(lines: readonly string[] | null | undefined): ExactOrRegex {
+  const exact = new Map<string, string>();
+  const regexLines: string[] = [];
+  for (const raw of ruleLines(lines)) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (regexRuleParts(line)) regexLines.push(line);
+    else exact.set(lc(line), line);
+  }
+  const re = compileLines(regexLines);
+  return { exact, re, empty: exact.size === 0 && re.empty };
+}
+
+export function exactOrRegexHit(text: unknown, matcher: ExactOrRegex | null | undefined): boolean {
+  if (!text || !matcher) return false;
+  return matcher.exact.has(lc(text)) || textHit(text, matcher.re);
+}
+
+// exactOrRegexHit 的解释版（冷路径）：返回命中的原规则行。
+export function whichExactOrRegex(text: unknown, matcher: ExactOrRegex | null | undefined): string | null {
+  if (!text || !matcher) return null;
+  const hit = matcher.exact.get(lc(text));
+  if (hit !== undefined) return hit;
+  return whichHit(text, matcher.re);
 }
 
 export function textHit(text: unknown, matcher: Matcher | null | undefined): boolean {

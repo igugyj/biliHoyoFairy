@@ -6,7 +6,7 @@ import type { PanelSection } from '../ctx';
 
 const BLACK_FIELDS: FieldDef[] = [
   { key: 'keywords', label: '关键词', placeholder: '如：原神 或 /震惊.*竟然/', hint: '匹配标题、UP 主名、分区任一即拦截（纯本地）。普通词为包含匹配，/.../ 为正则。可加前缀限定字段：title: / up: / part:。按视频标签拦截请用下方「视频标签」。' },
-  { kind: 'up', label: 'UP 主', hint: '输入 UP 名 或 UID（纯数字自动识别为 UID）；可一次粘贴多条，用逗号或换行分隔。' },
+  { kind: 'up', label: 'UP 主', hint: '输入 UP 名、UID（纯数字自动识别为 UID），或 /正则/。普通名为精确匹配，/.../ 为正则。可一次粘贴多条，用逗号或换行分隔。' },
   { key: 'bvids', label: 'BV 号', placeholder: '如：BV1xx411c7XX', hint: '按视频 BV 号精确屏蔽单个视频。' },
   { key: 'partitions', label: '视频分区', placeholder: '如：资讯 或 /综艺|娱乐/', hint: '按视频分区（tname）屏蔽，网络拦截层判定最准。普通词为包含匹配，以 /.../ 包裹为正则。' },
 ];
@@ -19,7 +19,7 @@ const API_CHIP_FIELDS: FieldDef[] = [
 
 const ALLOW_FIELDS: FieldDef[] = [
   { scope: 'allow', key: 'keywords', label: '关键词', placeholder: '喜欢的题材', hint: '命中即永不隐藏（优先级最高）。作用于视频标题与 UP 主名；普通词为包含匹配，/.../ 为正则。' },
-  { scope: 'allow', key: 'upNames', label: 'UP 主名', placeholder: '喜欢的 UP 主名', hint: '该 UP 的视频永不隐藏（按名称精确匹配）。' },
+  { scope: 'allow', key: 'upNames', label: 'UP 主名', placeholder: '喜欢的 UP 主名，或 /正则/', hint: '该 UP 的视频永不隐藏（普通名精确匹配，/.../ 为正则）。' },
   { scope: 'allow', key: 'uids', label: 'UID', placeholder: '喜欢的 UP 的 UID（纯数字）', hint: '该 UP 的视频永不隐藏（按 UID 精确匹配，最可靠）。' },
 ];
 

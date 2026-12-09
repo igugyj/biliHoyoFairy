@@ -2,8 +2,22 @@
 // M（编译后的匹配器）与 ruleVersion 是共享可变状态，经 rebuildRules 重建；以 ESM 实时绑定导出，
 // 其它模块 import 后读到的是最新值（切勿解构后缓存）。
 import { CONFIG, isRuleDisabled } from '../config';
-import { compileScopedKeywords, compileLines, kwHit, kwWhich, textHit, whichHit, lc, ruleLines, configureFuzzy, configureTradNorm } from './normalize';
-import type { Matcher, ScopedKw, KwScope } from './normalize';
+import {
+  compileScopedKeywords,
+  compileLines,
+  compileExactOrRegex,
+  exactOrRegexHit,
+  whichExactOrRegex,
+  kwHit,
+  kwWhich,
+  textHit,
+  whichHit,
+  lc,
+  ruleLines,
+  configureFuzzy,
+  configureTradNorm,
+} from './normalize';
+import type { Matcher, ScopedKw, KwScope, ExactOrRegex } from './normalize';
 import type { CardInfo } from '../cardinfo';
 import { collectSubRules } from '../subscriptions/store';
 import { SUB_DIMS } from '../subscriptions/parse';
@@ -42,11 +56,11 @@ export interface Matchers {
   upBio: Matcher;
   blockUidSet: Set<string>;
   blockBvidSet: Set<string>;
-  // lc(UP名) -> 规则原行。存原行是为了命中后能报「哪条规则」而不是「视频里那个名字」——
-  // 两者仅大小写不同时，报视频值会让 locateRule 反查不到（精确比对），删规则按钮就静默消失了。
-  blockUpNameMap: Map<string, string>;
+  // UP 名：普通行精确匹配、/正则/ 行按正则。普通行存 lc(UP名) -> 原行，命中后报「哪条规则」
+  // 而不是「视频里那个名字」——两者仅大小写不同时，报视频值会让 locateRule 反查不到。
+  upNames: ExactOrRegex;
   allowUidSet: Set<string>;
-  allowUpNameSet: Set<string>;
+  allowUpNames: ExactOrRegex;
   cmtKw: Matcher;
   cmtUserKw: Matcher;
   cmtUserSet: Set<string>;
@@ -93,9 +107,9 @@ export function buildMatchers(): Matchers {
     upBio,
     blockUidSet,
     blockBvidSet: new Set(u('bvids')),
-    blockUpNameMap: new Map(ruleLines(u('upNames')).map((x) => [lc(x), x.trim()] as [string, string]).filter(([k]) => k)),
+    upNames: compileExactOrRegex(u('upNames')),
     allowUidSet,
-    allowUpNameSet: lcSet(activeLines('allow.upNames', CONFIG.allow.upNames)),
+    allowUpNames: compileExactOrRegex(activeLines('allow.upNames', CONFIG.allow.upNames)),
     // 评论区维度（独立编译）
     cmtKw: compileLines(activeLines('comment.keywords', CONFIG.comment.keywords)),
     cmtUserKw: compileLines(activeLines('comment.userNameKeywords', CONFIG.comment.userNameKeywords)),
@@ -121,7 +135,7 @@ export function isWhitelisted(info: CardInfo): boolean {
   if (kwHit(M.allowKw, 'title', info.title)) return true;
   if (info.up && kwHit(M.allowKw, 'up', info.up)) return true;
   if (info.partition && kwHit(M.allowKw, 'part', info.partition)) return true;
-  if (info.up && M.allowUpNameSet.has(lc(info.up))) return true;
+  if (info.up && exactOrRegexHit(info.up, M.allowUpNames)) return true;
   if (info.uid && M.allowUidSet.has(info.uid)) return true;
   return false;
 }
@@ -203,7 +217,12 @@ export const SYNC_DIMS: SyncDim[] = [
     },
   },
   { match: (i) => (i.partition && textHit(i.partition, M.blockPartition) ? '分区:' + (whichHit(i.partition, M.blockPartition) || i.partition) : null) },
-  { match: (i) => (i.up && M.blockUpNameMap.has(lc(i.up)) ? 'UP主:' + M.blockUpNameMap.get(lc(i.up)) : null) },
+  {
+    match: (i) => {
+      const rule = whichExactOrRegex(i.up, M.upNames);
+      return rule ? 'UP主:' + rule : null;
+    },
+  },
   { match: (i) => (i.uid && M.blockUidSet.has(i.uid) ? 'UID:' + i.uid : null) },
   { match: (i) => (i.bvid && M.blockBvidSet.has(i.bvid) ? 'BV:' + i.bvid : null) },
   {

@@ -10,7 +10,8 @@ const SUB_LINE_PREFIX: Record<string, SubDim> = { uid: 'uids', up: 'upNames', kw
 const SUB_PREFIX_RE = new RegExp('^(' + Object.keys(SUB_LINE_PREFIX).join('|') + ')\\s*:\\s*(.+)$', 'i');
 
 // 清洗规则维度 → {dim: string[]}：未知维度忽略、去空去重、限量（防超大列表）。
-// 上限按维度区分：Set 精确维度(uid/UP名/bv)查找 O(1)，可承载大名单；正则维度合并成单条正则，保守些。
+// 上限按维度区分：Set/Map 精确维度(uid/bv/普通 UP 名)查找 O(1)，可承载大名单；
+// 正则维度合并成单条正则，保守些。UP 名维度允许 /正则/ 行，仍走引擎的统一 ReDoS 防护。
 const SUB_CAP: Partial<Record<SubDim, number>> = { uids: 50000, upNames: 50000, bvids: 50000 };
 const SUB_CAP_DEFAULT = 5000;
 

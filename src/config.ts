@@ -114,7 +114,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   block: {
     keywords: [], // 命中 标题/UP名/分区（纯本地，不联网；标签匹配请用 tags 维度）；普通词=包含，/.../ =正则
     partitions: [], // 视频分区(tname)黑名单；普通词=包含，/.../ =正则（网络拦截层最准）
-    upNames: [],
+    upNames: [], // UP 名黑名单；普通名=精确（忽略大小写），/.../ =正则
     uids: [],
     bvids: [],
     minDuration: 0,
@@ -130,7 +130,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     dualTags: [], // 双重标签，“原神+鸣潮” 形式，同时命中两组才拦（治引战）
     upBio: [], // UP 简介关键词黑名单（支持 /正则/）
   },
-  allow: { keywords: [], upNames: [], uids: [] },
+  allow: { keywords: [], upNames: [], uids: [] }, // upNames：普通名=精确，/.../ =正则
   hideAd: false,
   hideLiveCard: false, // 屏蔽信息流里的直播推荐卡（首页/动态里链向 live.bilibili.com 的卡）
   hideHotSearch: false,

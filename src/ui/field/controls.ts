@@ -56,8 +56,8 @@ export function renderFields(host: HTMLElement, defs: FieldDef[]): void {
       renderListField(host, {
         label: f.label,
         hint: f.hint,
-        placeholder: '输入 UP 名 或 UID（纯数字自动识别）',
-        inputTitle: '可一次粘贴多条，用逗号或换行分隔；纯数字按 UID，其余按 UP 名',
+        placeholder: '输入 UP 名、UID，或 /正则/（纯数字自动识别）',
+        inputTitle: '可一次粘贴多条，用逗号或换行分隔；纯数字按 UID，其余按 UP 名；/.../ 为正则',
         model: upModel(CONFIG.block.upNames, CONFIG.block.uids, 'block.upNames', 'block.uids'),
       });
       return;

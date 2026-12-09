@@ -38,6 +38,7 @@ describe('ruleKeyOf 与真实命中的原因串一致（漂移=冤枉好规则�
     { name: 'UP主', setup: () => (CONFIG.block.upNames = ['某某']), hit: () => matchRule(card({ up: '某某' })), field: 'upNames', line: '某某' },
     // 大小写只差的 UP 名：若原因串报「视频里的名字」而非「规则行」，这里就会对不上
     { name: 'UP主(大小写不同)', setup: () => (CONFIG.block.upNames = ['SomeUP']), hit: () => matchRule(card({ up: 'someup' })), field: 'upNames', line: 'SomeUP' },
+    { name: 'UP主(正则)', setup: () => (CONFIG.block.upNames = ['/^某.*号$/']), hit: () => matchRule(card({ up: '某营销号' })), field: 'upNames', line: '/^某.*号$/' },
     { name: 'UID', setup: () => (CONFIG.block.uids = ['123']), hit: () => matchRule(card({ uid: '123' })), field: 'uids', line: '123' },
     { name: 'BV', setup: () => (CONFIG.block.bvids = ['BV1x']), hit: () => matchRule(card({ bvid: 'BV1x' })), field: 'bvids', line: 'BV1x' },
     { name: '标签', setup: () => (CONFIG.block.tags = ['鬼畜']), hit: () => matchApi(card(), null, ['鬼畜'], null), field: 'tags', line: '鬼畜' },

@@ -37,6 +37,27 @@ describe('matchRule：本地同步维度', () => {
     expect(matchRule(card({ up: '营销号' }))).toBe('UP主:营销号');
   });
 
+  it('UP 名黑名单支持 /正则/，普通名仍是精确匹配', () => {
+    CONFIG.block.upNames.push('/^某.*号$/');
+    rebuildRules();
+    expect(matchRule(card({ up: '某营销号' }))).toBe('UP主:/^某.*号$/');
+    expect(matchRule(card({ up: '营销号' }))).toBe(null);
+  });
+
+  it('UP 名白名单支持 /正则/', () => {
+    CONFIG.block.keywords.push('原神');
+    CONFIG.allow.upNames.push('/官方/');
+    rebuildRules();
+    expect(matchRule(card({ title: '原神攻略', up: '官方频道' }))).toBe(null);
+    expect(matchRule(card({ title: '原神攻略', up: '普通频道' }))).toBe('关键词:原神');
+  });
+
+  it('非法 UP 名正则不会让重建抛错，也不会命中', () => {
+    CONFIG.block.upNames.push('/[/');
+    expect(() => rebuildRules()).not.toThrow();
+    expect(matchRule(card({ up: '[' }))).toBe(null);
+  });
+
   it('白名单优先于黑名单（同一 UID 同时在黑白名单 → 放行）', () => {
     CONFIG.block.uids.push('123');
     CONFIG.allow.uids.push('123');

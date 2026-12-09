@@ -107,6 +107,7 @@ describe('拦截原因带上具体规则', () => {
       { setup: () => (CONFIG.block.keywords = ['原神']), hit: () => matchRule(card({ title: '玩原神' })), field: 'keywords', line: '原神' },
       { setup: () => (CONFIG.block.partitions = ['游戏']), hit: () => matchRule(card({ partition: '游戏' })), field: 'partitions', line: '游戏' },
       { setup: () => (CONFIG.block.upNames = ['某某']), hit: () => matchRule(card({ up: '某某' })), field: 'upNames', line: '某某' },
+      { setup: () => (CONFIG.block.upNames = ['/^某.*号$/']), hit: () => matchRule(card({ up: '某营销号' })), field: 'upNames', line: '/^某.*号$/' },
       { setup: () => (CONFIG.block.uids = ['123']), hit: () => matchRule(card({ uid: '123' })), field: 'uids', line: '123' },
       { setup: () => (CONFIG.block.bvids = ['BV1x']), hit: () => matchRule(card({ bvid: 'BV1x' })), field: 'bvids', line: 'BV1x' },
       { setup: () => (CONFIG.block.tags = ['鬼畜']), hit: () => matchApi(card(), null, ['鬼畜'], null), field: 'tags', line: '鬼畜' },
